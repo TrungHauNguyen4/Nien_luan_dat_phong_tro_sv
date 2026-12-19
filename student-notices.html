@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng tin xóm trọ — Sinh viên — Trọ Sinh Viên</title>
+  <meta name="description" content="Xem tất cả thông báo, dặn dò và tin tức từ chủ trọ gửi đến bạn và toàn thể xóm trọ.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="student-notices">
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" data-sidebar="student" data-active="notices"></aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="student" data-title="Bảng tin xóm trọ"></header>
+
+      <main class="app-content" id="main">
+        <div class="app-head">
+          <div>
+            <span class="eyebrow" style="color:var(--c-secondary-700)">Thông tin nội bộ xóm trọ</span>
+            <h1>Bảng tin xóm trọ</h1>
+            <p>Xem toàn bộ các thông báo quan trọng từ chủ nhà trọ: cúp điện nước, lịch thu tiền phòng, bảo trì, vệ sinh và dặn dò an ninh trật tự.</p>
+          </div>
+          <div class="row">
+            <a href="student-dashboard.html" class="btn btn-secondary">
+              <i data-lucide="layout-dashboard"></i> Về Dashboard
+            </a>
+          </div>
+        </div>
+
+        <!-- Banner thông tin trọ hiện tại -->
+        <div class="card p-3 mb-4" id="house-info-banner" style="display:none;background:var(--c-primary-50);border:1px solid var(--c-border)">
+          <div class="row-between" style="flex-wrap:wrap;gap:8px;align-items:center">
+            <div class="row" style="gap:10px;align-items:center">
+              <span class="icon-tile is-wood" style="width:36px;height:36px"><i data-lucide="home"></i></span>
+              <div>
+                <strong id="house-room-name">Phòng trọ đang thuê</strong>
+                <div class="t-small t-muted" id="house-landlord-info">Chủ trọ: Đang tải...</div>
+              </div>
+            </div>
+            <div class="t-small t-muted">
+              <i data-lucide="shield-check" style="width:14px;height:14px;display:inline-block;vertical-align:middle;color:var(--c-success)"></i> Thông báo chính thức từ chủ nhà
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner khi chưa có phòng trọ đang thuê -->
+        <div class="card p-5 text-center mb-4" id="no-contract-banner" style="display:none;background:#FEF3C7;border:1px solid #FCD34D">
+          <i data-lucide="info" style="width:36px;height:36px;color:#B45309;margin:0 auto 10px"></i>
+          <h3 class="h3 mb-1" style="color:#B45309">Bạn chưa có hợp đồng thuê phòng nào đang hoạt động</h3>
+          <p class="t-small mb-3" style="color:#78350F">Bảng tin xóm trọ chỉ hiển thị các thông báo từ chủ nhà của phòng bạn đang thuê hợp lệ.</p>
+          <a href="rooms.html" class="btn btn-primary btn-sm">Tìm kiếm phòng trọ ngay</a>
+        </div>
+
+        <!-- Thanh tìm kiếm & lọc -->
+        <div class="filter-bar-notices" id="filter-wrapper" style="grid-template-columns: 2fr 1.2fr 1.2fr 1.1fr auto">
+          <div class="input-group">
+            <i data-lucide="search"></i>
+            <input type="text" id="filter-search-sv" class="input" placeholder="Tìm theo tiêu đề, nội dung thông báo...">
+          </div>
+          <div>
+            <select id="filter-scope-sv" class="select">
+              <option value="TatCa">Tất cả phạm vi</option>
+              <option value="Chung">Chung toàn xóm</option>
+              <option value="Rieng">Riêng phòng bạn</option>
+            </select>
+          </div>
+          <div>
+            <select id="filter-type-sv" class="select">
+              <option value="TatCa">Tất cả loại tin</option>
+              <option value="Chung">Thông báo chung</option>
+              <option value="DienNuoc">Tiền điện &amp; nước</option>
+              <option value="AnNinh">An ninh trật tự</option>
+              <option value="VeSinh">Vệ sinh môi trường</option>
+              <option value="ThuTien">Thu tiền phòng</option>
+            </select>
+          </div>
+          <div>
+            <select id="filter-priority-sv" class="select">
+              <option value="TatCa">Tất cả mức độ</option>
+              <option value="BinhThuong">Bình thường</option>
+              <option value="QuanTrong">Quan trọng</option>
+              <option value="KhanCap">Khẩn cấp</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" class="btn btn-secondary btn-icon" id="btn-reset-sv" title="Đặt lại bộ lọc">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Danh sách thông báo -->
+        <div id="student-notices-container" style="display:flex;flex-direction:column;gap:16px">
+          <div class="card p-4 text-center t-muted">
+            <i data-lucide="loader-2" class="spin mb-2" style="width:28px;height:28px;display:inline-block"></i>
+            <div>Đang tải thông báo xóm trọ...</div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal xem ảnh to -->
+  <dialog class="modal" id="lightbox-modal" style="max-width:92vw;max-height:92vh;padding:12px;background:rgba(30,22,14,0.95);border:1px solid rgba(255,255,255,0.2)">
+    <div style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%">
+      <button type="button" class="btn btn-icon btn-secondary modal__close" id="btn-close-lightbox" style="position:absolute;top:0;right:0;z-index:2;background:rgba(255,255,255,0.2);color:#fff;border:none">
+        <i data-lucide="x"></i>
+      </button>
+      <img id="lightbox-img" src="" alt="Ảnh thông báo phóng to" style="max-width:100%;max-height:85vh;object-fit:contain;border-radius:var(--r-md)">
+    </div>
+  </dialog>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/student-notices.js"></script>
+</body>
+</html>

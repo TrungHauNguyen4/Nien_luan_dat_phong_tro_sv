@@ -1,0 +1,38 @@
+## Visual Studio & .NET Core
+.vs/
+bin/
+obj/
+*.user
+appsettings.Development.json
+*.db
+*.bak
+*.suo
+
+## Node.js & Frontend
+node_modules/
+dist/
+.env.local
+npm-debug.log*
+
+## IDEs
+.idea/
+.vscode/
+
+## Secrets & Temp files
+.env
+.env.*
+!.env.example
+~$*
+
+## Blockchain Hardhat cache
+BlockChain_chu_ky_so/**/cache/
+
+## LaTeX report folder (chi luu cuc bo)
+Khung_bao_cao/
+
+## Markdown & Office docs (chi luu cuc bo)
+*.md
+*.doc
+*.docx
+*.pptx
+/*.pdf

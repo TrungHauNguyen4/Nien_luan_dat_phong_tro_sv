@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý phòng trọ — Chủ trọ — Trọ Sinh Viên</title>
+  <meta name="description"
+    content="Danh sách và quản lý phòng trọ: trạng thái phòng, giá thuê, cập nhật thông tin và tin đăng liên kết.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+
+<body data-page="landlord-rooms">
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" data-sidebar="landlord" data-active="rooms"></aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="landlord" data-title="Quản lý phòng trọ"></header>
+
+      <main class="app-content" id="main">
+        <div class="app-head">
+          <div>
+            <span class="eyebrow" id="landlord-branch-name">Quản lý phòng trọ</span>
+            <h1>Danh sách phòng trọ &amp; Người thuê</h1>
+            <p>Quản lý toàn bộ phòng vật lý, theo dõi chi tiết các phòng đang có khách thuê, hợp đồng và nhắn tin xử lý
+              phản ánh trực tiếp.</p>
+          </div>
+          <div class="row-wrap">
+            <a href="#rented-section" class="btn btn-secondary">
+              <i data-lucide="key-round"></i>Phòng đang cho thuê (<span id="head-rented-count">0</span>)
+            </a>
+            <a href="#chat-section" class="btn btn-secondary">
+              <i data-lucide="messages-square"></i>Phản ánh &amp; Nhắn tin (<span id="head-chat-open-count">0</span>)
+            </a>
+            <a href="landlord-room-form.html" class="btn btn-primary">
+              <i data-lucide="plus"></i>Thêm phòng mới
+            </a>
+            <a href="landlord-stats.html" class="btn btn-secondary">
+              <i data-lucide="file-spreadsheet"></i>Thống kê &amp; Xuất Excel
+            </a>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="tabs mb-4" role="tablist" id="room-status-tabs">
+          <button type="button" class="is-active" data-status-filter="" aria-selected="true">
+            Tất cả phòng <span class="count" id="count-all">0</span>
+          </button>
+          <button type="button" data-status-filter="available" aria-selected="false">
+            Đang trống <span class="count" id="count-available">0</span>
+          </button>
+          <button type="button" data-status-filter="rented" aria-selected="false">
+            Đã cho thuê <span class="count" id="count-rented">0</span>
+          </button>
+          <button type="button" data-status-filter="maintenance" aria-selected="false">
+            Đang sửa chữa <span class="count" id="count-repair">0</span>
+          </button>
+          <button type="button" data-status-filter="trash" aria-selected="false" style="color:var(--c-error)">
+            <i data-lucide="trash-2" class="i-xs" style="margin-right:4px"></i>Thùng rác <span class="count"
+              id="count-trash">0</span>
+          </button>
+        </div>
+
+        <!-- Toolbar: Search + Filter + Bulk Actions -->
+        <div class="card mb-6">
+          <div class="toolbar">
+            <div class="input-group">
+              <i data-lucide="search"></i>
+              <input class="input input-sm" type="search" id="room-search"
+                placeholder="Tìm theo mã phòng, tên, khu vực...">
+            </div>
+
+            <select class="select input-sm" id="room-type-filter" style="width:auto">
+              <option value="">Tất cả loại phòng</option>
+              <option value="Phòng trọ">Phòng trọ</option>
+              <option value="Chung cư mini">Chung cư mini</option>
+              <option value="Ở ghép">Ở ghép</option>
+              <option value="Nhà nguyên căn">Nhà nguyên căn</option>
+            </select>
+
+            <select class="select input-sm" id="room-sort" style="width:auto">
+              <option value="id-asc">Mã phòng: Tăng dần</option>
+              <option value="price-asc">Giá: Thấp đến cao</option>
+              <option value="price-desc">Giá: Cao đến thấp</option>
+              <option value="area-desc">Diện tích: Lớn nhất</option>
+            </select>
+
+            <div class="row grow" style="justify-content:flex-end;gap:12px;align-items:center">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-empty-trash"
+                style="display:none;color:var(--c-error)">
+                <i data-lucide="trash-2"></i>Dọn sạch thùng rác
+              </button>
+              <span class="t-xs t-muted" id="table-summary-count">Đang tải dữ liệu...</span>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="table-wrap">
+            <table class="table table-stack" id="rooms-table">
+              <thead>
+                <tr>
+                  <th scope="col" style="width:280px">Mã &amp; Tên phòng</th>
+                  <th scope="col">Khu vực</th>
+                  <th scope="col">Giá thuê</th>
+                  <th scope="col">Diện tích</th>
+                  <th scope="col">Trạng thái phòng</th>
+                  <th scope="col">Tin đăng liên quan</th>
+                  <th scope="col">Cập nhật</th>
+                  <th scope="col" style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="rooms-table-body">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table Footer Pagination -->
+          <div class="table-footer">
+            <div class="t-xs t-muted">
+              Gợi ý: Trạng thái phòng tự động chuyển sang "Đã cho thuê" khi Chủ trọ ký xác nhận hợp đồng.
+            </div>
+            <nav class="pagination" id="table-pagination" aria-label="Phân trang bảng phòng"></nav>
+          </div>
+        </div>
+
+        <!-- QUẢN LÝ CHI TIẾT CÁC PHÒNG ĐANG CHO THUÊ -->
+        <section id="rented-section" class="mt-8">
+          <div class="app-head mb-4">
+            <div>
+              <span class="eyebrow">Theo dõi vận hành thực tế</span>
+              <h2 class="h2 mb-1">Quản lý các phòng đang cho thuê</h2>
+              <p class="t-small t-muted mb-0">Nắm bắt nhanh thông tin người thuê, hồ sơ tạm trú CT01, thời hạn hợp đồng,
+                chỉ số điện nước bàn giao và liên hệ nhắn tin trực tiếp từng phòng.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-4 mb-4" style="gap:14px">
+            <div class="card p-4">
+              <span class="t-xs t-muted">Số phòng đang cho thuê</span>
+              <strong class="h2 mb-0 mt-1" style="display:block;color:var(--c-primary)" id="rented-kpi-count">0
+                phòng</strong>
+            </div>
+            <div class="card p-4">
+              <span class="t-xs t-muted">Tổng doanh thu tiền phòng / tháng</span>
+              <strong class="h2 mb-0 mt-1" style="display:block;color:var(--c-accent-700)" id="rented-kpi-revenue">0
+                đ</strong>
+            </div>
+            <div class="card p-4">
+              <span class="t-xs t-muted">Tổng tiền cọc đang giữ</span>
+              <strong class="h2 mb-0 mt-1" style="display:block;color:var(--c-success)" id="rented-kpi-deposit">0
+                đ</strong>
+            </div>
+            <div class="card p-4">
+              <span class="t-xs t-muted">Phản ánh / Tin nhắn chờ xử lý</span>
+              <strong class="h2 mb-0 mt-1" style="display:block;color:var(--c-warning)" id="rented-kpi-issues">0
+                mục</strong>
+            </div>
+          </div>
+
+          <div class="rented-grid mb-6" id="rented-rooms-grid">
+            <div class="card p-6 text-center t-muted" style="grid-column:1/-1">Đang tải danh sách phòng đang cho thuê...
+            </div>
+          </div>
+        </section>
+
+        <!-- TRUNG TÂM PHẢN ÁNH SỰ CỐ & NHẮN TIN TRỰC TIẾP VỚI NGƯỜI THUÊ -->
+        <section id="chat-section" class="mt-8">
+          <div class="app-head mb-4">
+            <div>
+              <span class="eyebrow" style="color:var(--c-accent-700)">Kết nối 2 chiều trực tiếp</span>
+              <h2 class="h2 mb-1">Phản ánh sự cố &amp; Nhắn tin trực tiếp với Người thuê</h2>
+              <p class="t-small t-muted mb-0">Nhận phản ánh từ người thuê và nhắn tin trao đổi trực tiếp, gửi hình ảnh
+                khắc phục như các ứng dụng nhắn tin hiện đại.</p>
+            </div>
+          </div>
+
+          <div class="tsv-messenger mb-6" id="ll-messenger-box">
+            <div class="tsv-chat-sidebar">
+              <div class="tsv-chat-sidebar__head stack-xs">
+                <div class="row-between">
+                  <strong class="t-small"><i data-lucide="messages-square" class="i-sm" style="margin-right:4px"></i>Hội
+                    thoại người thuê</strong>
+                  <span class="t-xs t-muted">● Tự động cập nhật</span>
+                </div>
+                <div class="segmented" id="ll-chat-filter-tabs"
+                  style="width:100%;display:grid;grid-template-columns:repeat(3,1fr)">
+                  <button type="button" class="is-active" data-ll-chat-filter="all"
+                    style="justify-content:center;padding:0 6px;font-size:12px">Tất cả (<span
+                      id="ll-chat-count-all">0</span>)</button>
+                  <button type="button" data-ll-chat-filter="open"
+                    style="justify-content:center;padding:0 6px;font-size:12px">Chờ xử lý (<span
+                      id="ll-chat-count-open">0</span>)</button>
+                  <button type="button" data-ll-chat-filter="resolved"
+                    style="justify-content:center;padding:0 6px;font-size:12px">Đã xong (<span
+                      id="ll-chat-count-done">0</span>)</button>
+                </div>
+              </div>
+
+              <div class="tsv-chat-threads" id="ll-chat-threads">
+                <div class="p-6 text-center t-muted t-small">Đang tải danh sách hội thoại...</div>
+              </div>
+            </div>
+
+            <div class="tsv-chat-main" id="ll-chat-main">
+              <div class="state" style="margin:auto">
+                <div class="state__icon"><i data-lucide="messages-square"></i></div>
+                <h3>Chọn người thuê để nhắn tin</h3>
+                <p class="t-muted">Chọn một hội thoại bên trái hoặc bấm nút <strong>"Nhắn tin"</strong> trên thẻ Phòng
+                  đang cho thuê để trao đổi trực tiếp với sinh viên.</p>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="inp-ll-chat-photo" accept="image/*" style="display:none">
+        </section>
+
+        <!-- KHO LƯU TRỮ & QUẢN LÝ HỒ SƠ HỢP ĐỒNG THUÊ PHÒNG -->
+        <section id="contracts-section" class="mt-8">
+          <div class="app-head mb-4">
+            <div>
+              <span class="eyebrow">Hồ sơ pháp lý &amp; Lưu trữ</span>
+              <h2 class="h2 mb-1">Quản lý &amp; Lưu trữ Hợp đồng thuê phòng</h2>
+              <p class="t-small t-muted mb-0">Xem lại các hồ sơ hợp đồng, tờ khai tạm trú CT01 và biên bản bàn giao do
+                người thuê tạo; ký xác nhận điện tử hoặc in ra giấy.</p>
+            </div>
+          </div>
+
+          <div class="tabs mb-4" role="tablist" id="contract-status-tabs">
+            <button type="button" class="is-active" data-contract-filter="" aria-selected="true">
+              Tất cả hồ sơ <span class="count" id="count-hd-all">0</span>
+            </button>
+            <button type="button" data-contract-filter="ChoKy" aria-selected="false">
+              Chờ ký xác nhận <span class="count" id="count-hd-pending">0</span>
+            </button>
+            <button type="button" data-contract-filter="DaKy" aria-selected="false">
+              Đang hiệu lực <span class="count" id="count-hd-active">0</span>
+            </button>
+            <button type="button" data-contract-filter="DaChamDut" aria-selected="false">
+              Đã thanh lý (Lưu trữ) <span class="count" id="count-hd-ended">0</span>
+            </button>
+            <button type="button" data-contract-filter="Blockchain" aria-selected="false">
+              <i data-lucide="shield-check" class="i-xs"></i>Đã chứng thực số <span class="count" id="count-hd-blockchain">0</span>
+            </button>
+          </div>
+
+          <div class="card mb-6">
+            <div class="table-wrap">
+              <table class="table table-stack" id="contracts-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Mã hợp đồng</th>
+                    <th scope="col">Phòng cho thuê</th>
+                    <th scope="col">Người thuê</th>
+                    <th scope="col">Thời hạn &amp; Giá thuê</th>
+                    <th scope="col">Hồ sơ người thuê (3 bước)</th>
+                    <th scope="col">Trạng thái hợp đồng</th>
+                    <th scope="col" style="text-align:right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="contracts-table-body">
+                  <tr>
+                    <td colspan="7" class="text-center p-6 t-muted">Đang tải danh sách hợp đồng...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Quick Status Change Modal Dialog -->
+  <dialog class="modal" id="quick-status-dialog" aria-label="Cập nhật trạng thái phòng">
+    <form method="dialog" id="quick-status-form">
+      <div class="modal__header">
+        <span class="icon-tile is-wood"><i data-lucide="refresh-cw"></i></span>
+        <div>
+          <h2>Cập nhật trạng thái phòng</h2>
+          <p id="dialog-room-name">Phòng P001</p>
+        </div>
+        <button class="btn btn-ghost btn-icon modal__close" data-modal-close aria-label="Đóng"><i
+            data-lucide="x"></i></button>
+      </div>
+      <div class="modal__body stack">
+        <div class="field">
+          <label class="label" for="sel-quick-status">Tình trạng thực tế <span class="req">*</span></label>
+          <select class="select" id="sel-quick-status">
+            <option value="available">Còn phòng (Đang trống, sẵn sàng nhận khách)</option>
+            <option value="rented">Đã cho thuê (Khách đang ở)</option>
+            <option value="maintenance">Đang sửa chữa / Nâng cấp cơ sở vật chất</option>
+          </select>
+        </div>
+        <div class="alert alert-info">
+          <i data-lucide="info"></i>
+          <div>Nếu chọn <strong>Đã cho thuê</strong>, tin đăng công khai tương ứng sẽ được tự động gắn nhãn "Đã thuê" để
+            tránh người khác gọi điện làm phiền.</div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn-secondary" type="button" data-modal-close>Hủy</button>
+        <button class="btn btn-primary" type="submit" id="btn-save-status">Lưu thay đổi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Return Room & Deposit Liquidation Modal Dialog -->
+  <dialog class="modal modal-lg" id="checkout-room-dialog" style="max-width:680px"
+    aria-label="Xác nhận trả phòng và thanh lý hợp đồng">
+    <form method="dialog" id="checkout-room-form">
+      <input type="hidden" id="co-room-id">
+      <input type="hidden" id="co-contract-id">
+      <div class="modal__header">
+        <span class="icon-tile is-accent"><i data-lucide="receipt"></i></span>
+        <div>
+          <h2>Biên bản thanh lý trả phòng &amp; Hoàn cọc</h2>
+          <p id="co-dialog-subtitle" class="t-xs t-muted mb-0">Phòng — Khách trả phòng</p>
+        </div>
+        <button class="btn btn-ghost btn-icon modal__close" data-modal-close aria-label="Đóng"><i
+            data-lucide="x"></i></button>
+      </div>
+      <div class="modal__body stack" style="gap:14px;max-height:74vh;overflow-y:auto;padding-right:6px">
+        <div class="card card-inset p-3">
+          <div class="row-between mb-2">
+            <span>Tiền đặt cọc ban đầu:</span>
+            <strong class="t-price" id="co-deposit-val">0 đ</strong>
+          </div>
+          <div class="row-between t-xs t-muted">
+            <span>Sinh viên thuê / Mã HĐ:</span>
+            <strong id="co-student-name">--</strong>
+          </div>
+        </div>
+
+        <div id="co-return-request-box" class="card p-3"
+          style="display:none;background:#FFFBEB;border:1.5px solid #FCD34D">
+          <!-- Injected via JS when student submitted return request -->
+        </div>
+
+        <div class="grid grid-2" style="gap:10px">
+          <div class="field">
+            <label class="label" for="co-elec-end">Chỉ số điện cuối (kWh) <span class="req">*</span></label>
+            <input class="input" type="number" step="any" min="0" id="co-elec-end" placeholder="VD: 185" required>
+            <span class="hint" id="co-elec-hint">Chỉ số đầu: 0 kWh · Đơn giá: 3.500 đ/kWh</span>
+          </div>
+          <div class="field">
+            <label class="label" for="co-elec-cost">Tiền điện phát sinh (đ)</label>
+            <input class="input" type="number" min="0" id="co-elec-cost" value="0">
+            <span class="hint">Tự động tính theo chênh lệch công tơ (có thể chỉnh tay)</span>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="gap:10px">
+          <div class="field">
+            <label class="label" for="co-water-end">Chỉ số nước cuối (m³) <span class="req">*</span></label>
+            <input class="input" type="number" step="any" min="0" id="co-water-end" placeholder="VD: 52" required>
+            <span class="hint" id="co-water-hint">Chỉ số đầu: 0 m³ · Đơn giá: 15.000 đ/m³</span>
+          </div>
+          <div class="field">
+            <label class="label" for="co-water-cost">Tiền nước phát sinh (đ)</label>
+            <input class="input" type="number" min="0" id="co-water-cost" value="0">
+            <span class="hint">Tự động tính theo chênh lệch đồng hồ (có thể chỉnh tay)</span>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="gap:10px">
+          <div class="field">
+            <label class="label" for="co-deduction">Khấu trừ khác (sửa chữa/vệ sinh)</label>
+            <input class="input" type="number" min="0" id="co-deduction" value="0">
+          </div>
+          <div class="field">
+            <label class="label" for="co-deduction-reason">Lý do khấu trừ</label>
+            <input class="input" type="text" id="co-deduction-reason" placeholder="VD: Phí vệ sinh dọn phòng">
+          </div>
+        </div>
+
+        <div class="card card-body p-3" style="background:var(--c-accent-50);border-color:var(--c-accent-200)">
+          <div class="row-between">
+            <div>
+              <strong style="color:var(--c-accent-900)">Tiền cọc hoàn trả sinh viên:</strong>
+              <p class="t-xs t-muted mb-0" id="co-refund-subtext">Sau khi đã trừ tiền điện, nước và khấu trừ</p>
+            </div>
+            <strong class="h3 mb-0" id="co-refund-total" style="color:var(--c-accent-800)">0 đ</strong>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="co-note">Ghi chú biên bản thanh lý &amp; hiện trạng bàn giao lại phòng</label>
+          <textarea class="textarea" id="co-note" rows="2"
+            placeholder="VD: Đã kiểm tra trang thiết bị đầy đủ, nhận lại chìa khóa phòng & thẻ cổng..."></textarea>
+        </div>
+
+        <div class="field">
+          <label class="label" for="co-new-status">Trạng thái phòng sau khi trả <span class="req">*</span></label>
+          <select class="select" id="co-new-status">
+            <option value="available" selected>Còn phòng (Trống, mở lại tin đăng cho sinh viên khác thuê ngay)</option>
+            <option value="maintenance">Đang sửa chữa (Tạm ẩn tin đăng để sơn sửa, dọn dẹp phòng)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn-secondary" type="button" data-modal-close>Hủy</button>
+        <button class="btn btn-primary" type="submit" id="btn-submit-checkout">
+          <i data-lucide="check-check"></i>Xác nhận thanh lý &amp; Trả phòng
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal Xem Chi Tiết Hồ Sơ, Hợp Đồng & Ký Bàn Giao Của Chủ Trọ -->
+  <dialog class="modal modal-xl" id="dialog-landlord-contract" aria-label="Chi tiết hợp đồng và hồ sơ thuê phòng">
+    <div class="modal__header">
+      <span class="icon-tile is-accent"><i data-lucide="file-check-2"></i></span>
+      <div>
+        <h2 id="ll-contract-title">Hồ sơ &amp; Hợp đồng thuê phòng</h2>
+        <p id="ll-contract-subtitle" class="t-xs t-muted">Mã hợp đồng: -- · Phòng: --</p>
+      </div>
+      <button class="btn btn-ghost btn-icon modal__close" data-modal-close aria-label="Đóng"><i
+          data-lucide="x"></i></button>
+    </div>
+
+    <div class="modal__body" style="padding-right:12px">
+      <!-- Summary Strip: Key financial & status stats -->
+      <div class="contract-summary-strip mb-3" id="ll-contract-summary-strip">
+        <div class="strip-item">
+          <span class="strip-label">Giá thuê hàng tháng</span>
+          <span class="strip-val" id="ll-strip-rent" style="color:var(--c-primary)">--</span>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">Tiền đặt cọc giữ phòng</span>
+          <span class="strip-val" id="ll-strip-deposit">--</span>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">Thời hạn thuê</span>
+          <span class="strip-val" id="ll-strip-period">-- → --</span>
+        </div>
+        <div class="strip-item">
+          <span class="strip-label">Tiến độ hồ sơ (3 bước)</span>
+          <span class="strip-val" id="ll-strip-progress">--</span>
+        </div>
+      </div>
+
+      <!-- Blockchain Notary Certificate Banner -->
+      <div id="ll-contract-blockchain-banner" class="mb-3" style="display:none"></div>
+
+      <!-- 4 Part Sub-tabs -->
+      <div class="tabs mb-4" role="tablist">
+        <button type="button" class="is-active" id="tab-ll-part1" data-part="1">
+          <i data-lucide="user-check"></i>1. Hồ sơ CT01 &amp; CCCD
+          <span class="badge badge-neutral contract-tab-badge" id="tab-badge-part1">--</span>
+        </button>
+        <button type="button" id="tab-ll-part2" data-part="2">
+          <i data-lucide="file-text"></i>2. Hợp đồng điện tử
+          <span class="badge badge-neutral contract-tab-badge" id="tab-badge-part2">--</span>
+        </button>
+        <button type="button" id="tab-ll-part3" data-part="3">
+          <i data-lucide="clipboard-check"></i>3. Biên bản bàn giao
+          <span class="badge badge-neutral contract-tab-badge" id="tab-badge-part3">--</span>
+        </button>
+        <button type="button" id="tab-ll-part4" data-part="4">
+          <i data-lucide="receipt"></i>4. Thanh lý &amp; Trả phòng
+          <span class="badge badge-neutral contract-tab-badge" id="tab-badge-part4" style="display:none"></span>
+        </button>
+      </div>
+
+      <!-- Part 1: Hồ sơ CT01 & Giấy tờ -->
+      <div id="ll-part1-content" class="stack" style="gap:16px">
+        <div class="card card-inset p-4">
+          <div class="row-between mb-3" style="border-bottom:1px solid var(--c-border);padding-bottom:10px">
+            <strong class="t-small" style="font-size:14px;color:var(--c-text)"><i data-lucide="user"
+                class="i-sm"></i>Thông tin sinh viên đăng ký thuê &amp; Kê khai tạm trú CT01:</strong>
+            <span class="badge badge-accent" id="ll-ct01-status">Đã nộp khai báo CT01</span>
+          </div>
+          <div class="grid grid-2" style="gap:12px;font-size:var(--fs-sm)">
+            <div><span class="t-muted">Họ và tên:</span> <strong id="ll-sv-name">--</strong></div>
+            <div><span class="t-muted">Số CCCD / ĐDCN:</span> <strong id="ll-sv-cccd">--</strong></div>
+            <div><span class="t-muted">Ngày sinh:</span> <strong id="ll-sv-dob">--</strong></div>
+            <div><span class="t-muted">Giới tính:</span> <strong id="ll-sv-gender">--</strong></div>
+            <div><span class="t-muted">Trường ĐH / CĐ:</span> <strong id="ll-sv-school">--</strong></div>
+            <div><span class="t-muted">Lớp / Khoa:</span> <strong id="ll-sv-class">--</strong></div>
+            <div><span class="t-muted">Mã số sinh viên:</span> <strong id="ll-sv-mssv">--</strong></div>
+            <div><span class="t-muted">Số điện thoại:</span> <strong id="ll-sv-phone">--</strong></div>
+            <div><span class="t-muted">Email sinh viên:</span> <strong id="ll-sv-email">--</strong></div>
+            <div><span class="t-muted">Hộ khẩu thường trú:</span> <strong id="ll-sv-hokhau">--</strong></div>
+            <div><span class="t-muted">Người liên hệ khẩn cấp:</span> <strong id="ll-sv-parent">--</strong></div>
+            <div><span class="t-muted">SĐT liên hệ khẩn cấp:</span> <strong id="ll-sv-parent-phone">--</strong></div>
+          </div>
+        </div>
+
+        <div>
+          <label class="label mb-2"><i data-lucide="image" class="i-sm"></i>Hình ảnh giấy tờ xác thực đính kèm (CCCD
+            &amp; Thẻ sinh viên):</label>
+          <div class="grid grid-3" style="gap:12px" id="ll-photos-docs">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 2: Hợp đồng điện tử -->
+      <div id="ll-part2-content" class="stack" style="display:none;gap:16px">
+        <div id="ll-contract-dates-editor" style="display:none"></div>
+        <div class="contract-paper" id="ll-contract-paper-area">
+          <div class="text-center mb-4">
+            <h3 style="font-family:var(--font-heading);margin-bottom:4px;font-size:16px;letter-spacing:0.5px">CỘNG HÒA
+              XÃ HỘI CHỦ NGHĨA VIỆT NAM</h3>
+            <p class="t-xs t-strong" style="letter-spacing:1px;margin-bottom:8px">Độc lập – Tự do – Hạnh phúc</p>
+            <div style="width:140px;height:1px;background:#333;margin:8px auto 16px auto"></div>
+            <h2 class="h3"
+              style="font-family:var(--font-heading);text-transform:uppercase;color:var(--c-primary);margin-bottom:4px">
+              HỢP ĐỒNG THUÊ PHÒNG TRỌ ĐIỆN TỬ</h2>
+            <p class="t-xs t-muted mb-0" id="ll-contract-code-text">Mã số: HD-ELE</p>
+          </div>
+
+          <div class="grid grid-2 mb-4" style="gap:16px;font-size:var(--fs-sm)">
+            <div class="party-box">
+              <strong style="color:var(--c-accent-900);display:block;margin-bottom:6px">BÊN CHO THUÊ (BÊN A):</strong>
+              <div class="stack-xs" style="gap:4px">
+                <div>Họ và tên: <strong id="ll-hd-landlord-name">--</strong></div>
+                <div>Số điện thoại: <span id="ll-hd-landlord-phone">--</span></div>
+                <div>Email: <span id="ll-hd-landlord-email">--</span></div>
+                <div>Địa chỉ phòng cho thuê: <span id="ll-hd-room-address">--</span></div>
+              </div>
+            </div>
+            <div class="party-box">
+              <strong style="color:var(--c-accent-900);display:block;margin-bottom:6px">BÊN THUÊ (BÊN B):</strong>
+              <div class="stack-xs" style="gap:4px">
+                <div>Họ và tên: <strong id="ll-hd-student-name">--</strong></div>
+                <div>CCCD: <span id="ll-hd-student-cccd">--</span> · Ngày sinh: <span id="ll-hd-student-dob">--</span>
+                </div>
+                <div>Số điện thoại: <span id="ll-hd-student-phone">--</span></div>
+                <div>Hộ khẩu thường trú: <span id="ll-hd-student-hokhau">--</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="t-small mb-4" style="line-height:1.75" id="ll-hd-terms">
+            <!-- Terms injected via JS -->
+          </div>
+
+          <div class="row-between pt-4"
+            style="border-top:1px dashed var(--c-border);margin-top:24px;align-items:flex-start">
+            <div style="text-align:center;min-width:200px">
+              <span class="t-xs t-muted" style="display:block;letter-spacing:0.5px">ĐẠI DIỆN BÊN CHO THUÊ (BÊN A)</span>
+              <div class="t-strong mt-2 mb-2" id="ll-stamp-a-name"
+                style="font-family:var(--font-heading);color:var(--c-primary);font-size:15px">--</div>
+              <div id="ll-stamp-a" class="digital-signature-stamp">
+                <!-- Stamp injected via JS -->
+              </div>
+              <div class="blank-signature-line" style="display:none"></div>
+              <div class="blank-signature-caption" style="display:none">(Ký và ghi rõ họ tên)</div>
+            </div>
+
+            <div style="text-align:center;min-width:200px">
+              <span class="t-xs t-muted" style="display:block;letter-spacing:0.5px">ĐẠI DIỆN BÊN THUÊ (BÊN B)</span>
+              <div class="t-strong mt-2 mb-2" id="ll-stamp-b-name"
+                style="font-family:var(--font-heading);color:var(--c-primary);font-size:15px">--</div>
+              <div id="ll-stamp-b" class="digital-signature-stamp">
+                <!-- Stamp injected via JS -->
+              </div>
+              <div class="blank-signature-line" style="display:none"></div>
+              <div class="blank-signature-caption" style="display:none">(Ký và ghi rõ họ tên)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 3: Biên bản bàn giao & Chỉ số ban đầu -->
+      <div id="ll-part3-content" class="stack" style="display:none;gap:16px">
+        <div class="card card-inset p-4">
+          <div class="row-between mb-3" style="border-bottom:1px solid var(--c-border);padding-bottom:10px">
+            <strong class="t-small" style="font-size:14px;color:var(--c-text)"><i data-lucide="gauge"
+                class="i-sm"></i>Chỉ số công tơ điện nước lúc nhận phòng:</strong>
+            <span class="badge badge-accent" id="ll-handover-status">Chờ đối soát</span>
+          </div>
+          <div class="grid grid-2 mb-3" style="gap:14px">
+            <div class="card p-3 text-center" style="background:#fff;border:1px solid var(--c-border)">
+              <span class="t-xs t-muted">Chỉ số điện ban đầu (kWh)</span>
+              <h3 class="h2 mb-0 mt-1" id="ll-handover-elec" style="color:var(--c-accent-700)">0</h3>
+            </div>
+            <div class="card p-3 text-center" style="background:#fff;border:1px solid var(--c-border)">
+              <span class="t-xs t-muted">Chỉ số nước ban đầu (m³)</span>
+              <h3 class="h2 mb-0 mt-1" id="ll-handover-water" style="color:var(--c-primary)">0</h3>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="row-between mb-2">
+              <strong class="t-xs">Danh mục kiểm tra trang thiết bị bàn giao:</strong>
+              <button type="button" class="btn btn-secondary btn-xs" id="btn-ll-edit-checklist">
+                <i data-lucide="edit-3" class="i-xs"></i>Tùy chỉnh danh mục
+              </button>
+            </div>
+            <div class="grid grid-2" style="gap:8px" id="ll-handover-checklist">
+              <!-- Checklist injected via JS -->
+            </div>
+          </div>
+          <div class="mt-3 t-xs">
+            <span class="t-muted">Ghi chú hiện trạng:</span>
+            <p class="mt-1 mb-0" id="ll-handover-notes" style="font-style:italic;color:var(--c-text)">Không có ghi chú
+              thêm.</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="label mb-2"><i data-lucide="camera" class="i-sm"></i>Ảnh chụp hiện trạng phòng &amp; đồng hồ
+            điện nước lúc bàn giao:</label>
+          <div class="grid grid-3" style="gap:12px" id="ll-handover-photos">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 4: Yêu cầu trả phòng & Biên bản thanh lý -->
+      <div id="ll-part4-content" class="stack" style="display:none;gap:16px">
+        <!-- Injected via JS -->
+      </div>
+    </div>
+
+    <div class="modal__footer row-between" style="flex-wrap:wrap;gap:10px">
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <select class="select input-sm" id="sel-landlord-print-mode" style="width:auto" aria-label="Chọn biểu mẫu in">
+          <option value="all" id="opt-ll-print-all">In trọn bộ hồ sơ (3 biểu mẫu)</option>
+          <option value="contract">Chỉ in Hợp đồng thuê trọ</option>
+          <option value="ct01">Chỉ in Tờ khai tạm trú CT01</option>
+          <option value="handover">Chỉ in Biên bản bàn giao</option>
+          <option value="liquidation" id="opt-ll-print-liquidation" hidden>Chỉ in Biên bản thanh lý trả phòng</option>
+        </select>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-landlord-print-contract">
+          <i data-lucide="printer"></i>In ra giấy (Trống chữ ký &amp; Ẩn ảnh)
+        </button>
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <button class="btn btn-secondary" type="button" data-modal-close>Đóng</button>
+        <button class="btn btn-accent" type="button" id="btn-landlord-req-blockchain" style="display:none">
+          <i data-lucide="shield-check"></i>Gửi yêu cầu chứng thực hợp đồng
+        </button>
+        <button class="btn btn-primary" type="button" id="btn-landlord-sign-contract">
+          <i data-lucide="file-signature"></i>Ký xác nhận hợp đồng &amp; Bàn giao
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Tùy chỉnh danh mục trang thiết bị bàn giao -->
+  <dialog class="modal" id="dialog-edit-handover-checklist" aria-label="Tùy chỉnh danh mục thiết bị">
+    <div class="modal__header">
+      <span class="icon-tile is-accent"><i data-lucide="list-checks"></i></span>
+      <div>
+        <h2 style="font-size:1.15rem;margin:0;font-weight:700">Tùy chỉnh danh mục thiết bị bàn giao</h2>
+        <p class="t-xs t-muted mb-0">Thêm, bớt hoặc điều chỉnh các trang thiết bị bàn giao thực tế của phòng</p>
+      </div>
+      <button class="btn btn-ghost btn-icon modal__close" data-modal-close aria-label="Đóng"><i data-lucide="x"></i></button>
+    </div>
+
+    <form id="form-edit-handover-checklist" class="modal__form">
+      <div class="modal__body stack" style="gap:16px;max-height:60vh;overflow-y:auto">
+        <div class="card card-inset p-3" style="background:#f8fafc">
+          <div class="row-between mb-2">
+            <span class="t-xs fw-semibold">Danh sách thiết bị:</span>
+            <button type="button" class="btn btn-secondary btn-xs" id="btn-add-handover-item">
+              <i data-lucide="plus" class="i-xs"></i>Thêm thiết bị
+            </button>
+          </div>
+          <div id="ll-edit-checklist-items" class="stack" style="gap:8px">
+            <!-- Items rendered via JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="modal__footer row-between">
+        <button type="button" class="btn btn-secondary" data-modal-close>Đóng</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-handover-checklist">
+          <i data-lucide="save"></i>Lưu danh mục
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Tải tệp PDF Hợp đồng lên để gửi yêu cầu Chứng thực điện tử -->
+  <dialog class="modal" id="dialog-landlord-upload-pdf" aria-label="Tải tệp PDF để chứng thực điện tử">
+    <div class="modal__header">
+      <span class="icon-tile is-accent"><i data-lucide="shield-check"></i></span>
+      <div>
+        <h2 style="font-size:1.15rem;margin:0;font-weight:700">Yêu cầu Chứng thực Hợp đồng điện tử</h2>
+        <p class="t-xs t-muted mb-0">Lưu trữ và niêm phong tệp PDF hợp đồng để chống giả mạo và bảo vệ quyền lợi pháp lý</p>
+      </div>
+      <button class="btn btn-ghost btn-icon modal__close" data-modal-close aria-label="Đóng"><i data-lucide="x"></i></button>
+    </div>
+
+    <form id="form-landlord-upload-pdf" class="modal__form">
+      <div class="modal__body stack" style="gap:16px">
+        <div class="card card-inset p-3" style="background:#f0f9ff;border-color:#bae6fd">
+          <div class="row" style="gap:10px;align-items:flex-start">
+            <i data-lucide="info" style="color:#0284c7;width:20px;height:20px;flex-shrink:0;margin-top:2px"></i>
+            <div class="t-xs" style="color:#0369a1;line-height:1.5">
+              <strong>Quy trình chuẩn:</strong><br>
+              1. Bấm nút <strong>"In / Lưu PDF"</strong> ở góc dưới để lưu bản in hợp đồng về máy (nếu chưa lưu).<br>
+              2. Kéo thả hoặc chọn tệp PDF đó vào khung bên dưới để tải lên.<br>
+              3. Hệ thống sẽ tạo một Mã bảo mật độc nhất cho tệp PDF và chuyển tới Ban Quản trị xác thực. Khi gửi file cho sinh viên qua Zalo hay Email, bất kỳ ai cũng có thể dùng chính tệp PDF này để đối chiếu văn bản gốc 100% không bị tẩy xóa hay sửa đổi giá trị!
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label">Tệp PDF hợp đồng cần chứng thực <span class="req">*</span></label>
+          <input type="file" id="inp-contract-pdf-file" accept=".pdf" style="display:none">
+          <div class="dropzone p-4" id="dropzone-contract-pdf" style="cursor:pointer;border:2px dashed var(--c-border);border-radius:12px;text-align:center;background:var(--c-surface);transition:all var(--t-fast)">
+            <i data-lucide="file-up" style="width:36px;height:36px;color:var(--c-accent-700);margin:0 auto 8px auto;display:block"></i>
+            <strong style="display:block;font-size:14px" id="lbl-pdf-filename">Kéo thả tệp PDF vào đây hoặc bấm để chọn tệp</strong>
+            <span class="t-xs t-muted" id="lbl-pdf-filesize">Hỗ trợ tệp định dạng .PDF dung lượng tối đa 20MB</span>
+          </div>
+        </div>
+
+        <div id="pdf-preview-hash-box" class="card card-inset p-3" style="display:none;background:#f8fafc">
+          <div class="t-xs">
+            <div class="row-between mb-1">
+              <span class="t-muted">Mã bảo mật văn bản:</span>
+              <span class="badge badge-success"><i data-lucide="check" class="i-xs"></i>Sẵn sàng gửi</span>
+            </div>
+            <code id="lbl-pdf-hash-preview" style="word-break:break-all;font-size:11px;color:#0369a1">--</code>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal__footer row-between">
+        <button type="button" class="btn btn-secondary" data-modal-close>Hủy bỏ</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-pdf-upload" disabled>
+          <i data-lucide="send"></i>Gửi yêu cầu tới Ban Quản trị
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/landlord-rooms.js"></script>
+</body>
+
+</html>

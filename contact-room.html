@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liên hệ thuê phòng & Đặt lịch xem — Trọ Sinh Viên</title>
+  <meta name="description" content="Gửi yêu cầu liên hệ và đặt lịch hẹn xem phòng trực tiếp với chủ trọ.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="contact">
+  <div data-site-header></div>
+
+  <main id="main">
+    <div class="container">
+      <!-- Breadcrumb -->
+      <nav class="mt-4" aria-label="Đường dẫn">
+        <ol class="breadcrumb">
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><a href="rooms.html">Phòng trọ</a></li>
+          <li aria-current="page">Liên hệ thuê phòng</li>
+        </ol>
+      </nav>
+
+      <div class="page-head" style="padding-top:var(--s-4)">
+        <h1 class="h2 mb-1">Gửi yêu cầu liên hệ &amp; Hẹn xem phòng</h1>
+        <p class="t-muted">Thông tin của bạn sẽ được chuyển trực tiếp đến chủ trọ để sắp xếp thời gian xem phòng thuận tiện nhất.</p>
+      </div>
+
+      <!-- Main Contact Grid -->
+      <div class="contact-layout" id="contact-view">
+        <!-- Selected Room Summary Aside -->
+        <aside class="stack">
+          <div class="card" style="overflow:hidden">
+            <div style="aspect-ratio:16/10;overflow:hidden;position:relative">
+              <img id="sum-room-img" src="assets/img/room-1.jpg" alt="Ảnh phòng" style="width:100%;height:100%;object-fit:cover">
+              <span class="price-tag" id="sum-room-price" style="bottom:10px;left:10px">1.8 tr<small>/tháng</small></span>
+            </div>
+            <div class="card-body">
+              <div class="row-between mb-2">
+                <span class="t-label" id="sum-room-type">Phòng trọ</span>
+                <span id="sum-room-status"></span>
+              </div>
+              <h2 class="h4 mb-2" id="sum-room-title">Phòng trọ mới xây, cửa sổ thoáng gần ĐH Cần Thơ</h2>
+              <p class="t-small t-muted row mb-3"><i data-lucide="map-pin" class="i-sm"></i><span id="sum-room-loc">Xuân Khánh, Ninh Kiều</span></p>
+
+              <hr>
+              <div class="row" style="gap:12px">
+                <span class="avatar avatar-sm is-accent" id="sum-landlord-avatar">CL</span>
+                <div>
+                  <strong class="t-small" style="display:block" id="sum-landlord-name">Chủ nhà trọ</strong>
+                  <span class="t-xs t-muted">Người cho thuê</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a href="rooms.html" id="sum-room-link" class="btn btn-secondary btn-sm btn-block">
+                <i data-lucide="external-link"></i>Xem lại chi tiết phòng này
+              </a>
+            </div>
+          </div>
+
+          <!-- Trust Badges -->
+          <div class="card card-inset" style="padding:var(--s-4)">
+            <ul class="list-plain stack-sm t-small">
+              <li class="row"><i data-lucide="shield-check" class="t-secondary i-sm"></i>Thông tin liên hệ được bảo mật</li>
+              <li class="row"><i data-lucide="clock" class="t-secondary i-sm"></i>Chủ trọ thường phản hồi trong ngày</li>
+              <li class="row"><i data-lucide="sparkles" class="t-secondary i-sm"></i>Miễn phí 100% cho sinh viên tìm phòng</li>
+            </ul>
+          </div>
+        </aside>
+
+        <!-- Form Column -->
+        <div class="card card-body">
+          <form id="contact-form" novalidate>
+            <h2 class="h3 mb-4">Thông tin của bạn</h2>
+
+            <div class="form-grid">
+              <!-- Full Name -->
+              <div class="field">
+                <label class="label" for="inp-name">Họ và tên <span class="req">*</span></label>
+                <div class="input-group">
+                  <i data-lucide="user"></i>
+                  <input class="input" type="text" id="inp-name" name="name" placeholder="Nguyễn Văn A" data-validate="required|min:2" required>
+                </div>
+                <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập họ và tên của bạn.</span>
+              </div>
+
+              <!-- Phone Number -->
+              <div class="field">
+                <label class="label" for="inp-phone">Số điện thoại liên hệ <span class="req">*</span></label>
+                <div class="input-group">
+                  <i data-lucide="phone"></i>
+                  <input class="input" type="tel" id="inp-phone" name="phone" placeholder="0901 234 567" data-validate="required|phone" required>
+                </div>
+                <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập số điện thoại hợp lệ.</span>
+              </div>
+
+              <!-- Email -->
+              <div class="field">
+                <label class="label" for="inp-email">Địa chỉ Email <span class="req">*</span></label>
+                <div class="input-group">
+                  <i data-lucide="mail"></i>
+                  <input class="input" type="email" id="inp-email" name="email" placeholder="sinhvien@example.com" data-validate="required|email" required>
+                </div>
+                <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập email hợp lệ để nhận phản hồi.</span>
+              </div>
+
+              <!-- School / Workplace -->
+              <div class="field">
+                <label class="label" for="inp-school">Trường học / Nghề nghiệp <span class="opt">(tùy chọn)</span></label>
+                <div class="input-group">
+                  <i data-lucide="graduation-cap"></i>
+                  <input class="input" type="text" id="inp-school" name="school" placeholder="ĐH Cần Thơ, SV năm 2...">
+                </div>
+              </div>
+
+              <!-- Preferred Time to Contact -->
+              <div class="field span-2">
+                <label class="label">Khung giờ mong muốn nhận cuộc gọi / nhắn tin</label>
+                <div class="time-options">
+                  <div class="role-option">
+                    <input type="radio" id="time-any" name="preferredTime" value="Bất kỳ lúc nào" checked>
+                    <label for="time-any">
+                      <i data-lucide="clock"></i>
+                      <strong>Bất kỳ lúc nào</strong>
+                    </label>
+                  </div>
+                  <div class="role-option">
+                    <input type="radio" id="time-morning" name="preferredTime" value="Buổi sáng (8h - 11h)">
+                    <label for="time-morning">
+                      <i data-lucide="sun"></i>
+                      <strong>Buổi sáng (8h - 11h)</strong>
+                    </label>
+                  </div>
+                  <div class="role-option">
+                    <input type="radio" id="time-afternoon" name="preferredTime" value="Buổi chiều (13h - 17h)">
+                    <label for="time-afternoon">
+                      <i data-lucide="sunset"></i>
+                      <strong>Buổi chiều (13h - 17h)</strong>
+                    </label>
+                  </div>
+                  <div class="role-option">
+                    <input type="radio" id="time-evening" name="preferredTime" value="Buổi tối (18h - 21h)">
+                    <label for="time-evening">
+                      <i data-lucide="moon"></i>
+                      <strong>Buổi tối (18h - 21h)</strong>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Move-in date & People -->
+              <div class="field">
+                <label class="label" for="inp-date">Dự kiến dọn vào từ ngày</label>
+                <input class="input" type="date" id="inp-date" name="moveDate">
+              </div>
+
+              <div class="field">
+                <label class="label" for="inp-people">Số lượng người ở</label>
+                <select class="select" id="inp-people" name="peopleCount">
+                  <option value="1">1 người</option>
+                  <option value="2" selected>2 người</option>
+                  <option value="3">3 người</option>
+                  <option value="4+">4 người trở lên</option>
+                </select>
+              </div>
+
+              <!-- Message -->
+              <div class="field span-2">
+                <label class="label" for="inp-msg">Lời nhắn gửi chủ trọ <span class="req">*</span></label>
+                <textarea class="textarea" id="inp-msg" name="message" rows="4" placeholder="Ví dụ: Em muốn hẹn xem phòng vào thứ Bảy tuần này. Cho em hỏi phòng có chỗ để xe máy trong nhà không ạ?..." data-validate="required|min:10" required></textarea>
+                <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập lời nhắn (tối thiểu 10 ký tự).</span>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4" style="border-top:1px solid var(--c-border)">
+              <div class="row-between">
+                <span class="t-xs t-muted">Bằng việc gửi yêu cầu, bạn đồng ý để chủ trọ liên lạc qua SĐT hoặc Email trên.</span>
+                <button type="submit" id="btn-submit-contact" class="btn btn-accent btn-lg">
+                  <i data-lucide="send"></i>Gửi yêu cầu liên hệ
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Success State Card (Shown after submitting) -->
+      <div id="contact-success" class="card state state--success" style="display:none;padding:var(--s-12) var(--s-6)">
+        <div class="state__icon"><i data-lucide="circle-check"></i></div>
+        <h2>Yêu cầu đã được gửi thành công!</h2>
+        <p class="t-lead" style="max-width:540px">
+          Thông tin của bạn đã được chuyển đến <strong><span id="succ-landlord">chủ nhà</span></strong>. Mã yêu cầu liên hệ là <code class="code" id="succ-req-code">Y207</code>.
+        </p>
+
+        <div class="card card-inset text-left p-4 my-4" style="width:100%;max-width:480px;text-align:left;padding:var(--s-5)">
+          <div class="row-between mb-2">
+            <span class="t-xs t-muted">Phòng đăng ký:</span>
+            <strong id="succ-room-name">Phòng trọ P001</strong>
+          </div>
+          <div class="row-between mb-2">
+            <span class="t-xs t-muted">Người liên hệ:</span>
+            <strong id="succ-name">Trần Văn A</strong>
+          </div>
+          <div class="row-between mb-2">
+            <span class="t-xs t-muted">Số điện thoại:</span>
+            <strong id="succ-phone">0901 234 567</strong>
+          </div>
+          <div class="row-between">
+            <span class="t-xs t-muted">Khung giờ hẹn:</span>
+            <span id="succ-time" class="badge badge-neutral">Buổi tối (18h - 21h)</span>
+          </div>
+        </div>
+
+        <p class="t-small t-muted">Chủ trọ sẽ gọi điện thoại hoặc gửi tin nhắn SMS/Zalo để xác nhận lịch hẹn xem phòng với bạn.</p>
+
+        <div class="row-wrap justify-center mt-3">
+          <a href="rooms.html" class="btn btn-secondary"><i data-lucide="search"></i>Tìm thêm phòng khác</a>
+          <a href="index.html" class="btn btn-primary"><i data-lucide="house"></i>Về trang chủ</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div data-site-footer></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/contact-room.js"></script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng điều khiển chủ trọ — Trọ Sinh Viên</title>
+  <meta name="description" content="Khu vực quản lý dành cho chủ trọ: tổng quan phòng, tin đăng và yêu cầu liên hệ của khách thuê.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="landlord-dashboard">
+  <div class="app">
+    <!-- Wood Texture Sidebar -->
+    <aside class="sidebar" data-sidebar="landlord" data-active="dashboard"></aside>
+
+    <!-- Main App Content -->
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="landlord" data-title="Tổng quan chủ trọ"></header>
+
+      <main class="app-content" id="main">
+        <!-- Page Title & Header Actions -->
+        <div class="app-head">
+          <div>
+            <span class="eyebrow">Dành cho chủ trọ</span>
+            <h1 id="landlord-welcome-title">Xin chào!</h1>
+            <p id="landlord-welcome-sub">Hôm nay bạn có <strong id="head-count-inquiries">0 yêu cầu liên hệ mới</strong> và <strong id="head-count-expiring">0 tin đăng</strong> sắp hết hạn cần lưu ý.</p>
+          </div>
+          <div class="row-wrap">
+            <a href="landlord-room-form.html" class="btn btn-primary">
+              <i data-lucide="plus"></i>Thêm phòng mới
+            </a>
+            <a href="landlord-notices.html" class="btn btn-secondary">
+              <i data-lucide="bell"></i>Bảng tin xóm trọ
+            </a>
+            <a href="landlord-stats.html" class="btn btn-secondary">
+              <i data-lucide="file-spreadsheet"></i>Thống kê &amp; Xuất Excel
+            </a>
+          </div>
+        </div>
+
+        <!-- Statistics Overview Cards -->
+        <div class="stats-grid mb-6">
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Tổng số phòng</span>
+              <span class="icon-tile is-wood"><i data-lucide="door-open"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-total-rooms">0</div>
+            <div class="stat-card__foot">
+              <span class="t-muted" id="stat-landlord-title"><i data-lucide="building" class="i-sm"></i>Dãy trọ</span>
+            </div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Phòng đang trống</span>
+              <span class="icon-tile is-accent"><i data-lucide="key-round"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-empty-rooms" style="color:var(--c-accent-700)">0</div>
+            <div class="stat-card__foot">
+              <span>Sẵn sàng cho thuê ngay</span>
+            </div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Phòng đã cho thuê</span>
+              <span class="icon-tile is-success"><i data-lucide="circle-check"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-rented-rooms" style="color:var(--c-success)">0</div>
+            <div class="stat-card__foot">
+              <span id="stat-occupancy-rate">Tỷ lệ lấp đầy: <strong>0.0%</strong></span>
+            </div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Tin đang hoạt động</span>
+              <span class="icon-tile is-sage"><i data-lucide="radio"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-active-listings">0</div>
+            <div class="stat-card__foot">
+              <span class="t-muted">Đang hiển thị công khai</span>
+            </div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Yêu cầu liên hệ mới</span>
+              <span class="icon-tile is-accent"><i data-lucide="inbox"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-new-inquiries" style="color:var(--c-accent-700)">0</div>
+            <div class="stat-card__foot">
+              <span class="t-muted"><i data-lucide="sparkle" class="i-sm"></i>Cần xử lý hôm nay</span>
+            </div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Tin sắp hết hạn</span>
+              <span class="icon-tile is-error"><i data-lucide="hourglass"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-expiring-listings" style="color:var(--c-error)">0</div>
+            <div class="stat-card__foot">
+              <span>Hết hạn trong vòng 7 ngày</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts & Activity Row -->
+        <div class="dash-grid">
+          <!-- Views and Inquiries Bar Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Lượt xem phòng &amp; Yêu cầu liên hệ</h2>
+                <p class="t-xs t-muted" id="dash-chart-sub">Thống kê 6 tháng gần nhất</p>
+              </div>
+              <div class="legend">
+                <span><i style="background:var(--c-primary)"></i>Lượt xem</span>
+                <span><i style="background:var(--c-accent)"></i>Yêu cầu</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="bar-chart-wrap">
+                <div class="bar-chart-grid" id="dash-bar-grid">
+                  <span>100</span><span>75</span><span>50</span><span>25</span><span>0</span>
+                </div>
+                <div class="bar-chart" id="dash-bar-chart">
+                  <!-- Injected via JS -->
+                </div>
+              </div>
+            </div>
+            <div class="card-footer row-between">
+              <span class="t-xs t-muted" id="dash-chart-foot">Số liệu được cập nhật theo lượt khách xem và gửi liên hệ thực tế.</span>
+              <a href="landlord-stats.html" class="btn btn-secondary btn-sm">Xem chi tiết báo cáo <i data-lucide="arrow-right"></i></a>
+            </div>
+          </div>
+
+          <!-- Room Status Donut Summary -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Tỷ lệ sử dụng phòng</h2>
+              <span class="badge badge-neutral" id="dash-room-badge">0 phòng</span>
+            </div>
+            <div class="card-body">
+              <div class="row justify-center py-2" style="justify-content:center">
+                <div class="donut" id="dash-donut-circle" style="background:var(--c-border-subtle)">
+                  <div class="donut__center">
+                    <strong id="donut-percent">0.0%</strong>
+                    <span>Lấp đầy</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stack-sm mt-4">
+                <div class="hbar">
+                  <span class="t-small row"><i style="width:10px;height:10px;background:var(--c-success);border-radius:1px;display:inline-block"></i>Đã thuê</span>
+                  <div class="progress"><span id="hbar-rented-bar" style="width:0%;background:var(--c-success)"></span></div>
+                  <span class="t-small t-num t-right" id="hbar-rented-num">0</span>
+                </div>
+                <div class="hbar">
+                  <span class="t-small row"><i style="width:10px;height:10px;background:var(--c-accent);border-radius:1px;display:inline-block"></i>Đang trống</span>
+                  <div class="progress"><span id="hbar-empty-bar" style="width:0%;background:var(--c-accent)"></span></div>
+                  <span class="t-small t-num t-right" id="hbar-empty-num">0</span>
+                </div>
+                <div class="hbar">
+                  <span class="t-small row"><i style="width:10px;height:10px;background:var(--c-border-strong);border-radius:1px;display:inline-block"></i>Sửa chữa</span>
+                  <div class="progress"><span id="hbar-repair-bar" style="width:0%;background:var(--c-border-strong)"></span></div>
+                  <span class="t-small t-num t-right" id="hbar-repair-num">0</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a href="landlord-rooms.html" class="btn btn-secondary btn-sm btn-block">Quản lý danh sách phòng</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Inquiries Section -->
+        <div class="card mt-6">
+          <div class="card-header">
+            <div>
+              <h2>Yêu cầu liên hệ mới nhất</h2>
+              <p class="t-xs t-muted">Sinh viên gửi lời nhắn quan tâm phòng của bạn</p>
+            </div>
+            <a href="landlord-inquiries.html" class="btn btn-secondary btn-sm" id="link-all-inquiries">Xem tất cả yêu cầu <i data-lucide="arrow-right"></i></a>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Người gửi</th>
+                  <th>Phòng quan tâm</th>
+                  <th>Thời gian gửi</th>
+                  <th>Khung giờ hẹn</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="dash-inquiries-body">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Rooms and Listing Expiry Warning -->
+        <div class="card mt-6">
+          <div class="card-header">
+            <div>
+              <h2>Danh sách phòng &amp; Trạng thái tin đăng gần đây</h2>
+              <p class="t-xs t-muted">Theo dõi nhanh tình trạng phòng thực tế và tin hiển thị công khai</p>
+            </div>
+            <a href="landlord-rooms.html" class="btn btn-secondary btn-sm">Xem tất cả phòng <i data-lucide="arrow-right"></i></a>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Mã &amp; Tên phòng</th>
+                  <th>Khu vực</th>
+                  <th>Giá thuê</th>
+                  <th>Trạng thái phòng</th>
+                  <th>Tin đăng</th>
+                  <th>Hạn đăng tin</th>
+                  <th style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="dash-rooms-body">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/landlord-dashboard.js"></script>
+</body>
+</html>

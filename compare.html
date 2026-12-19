@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>So sánh phòng trọ — Trọ Sinh Viên</title>
+  <meta name="description" content="Đặt cạnh nhau và so sánh chi tiết tối đa 4 phòng trọ theo giá thuê, diện tích, chi phí phát sinh, tiện ích và khoảng cách đến trường.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="compare">
+  <div data-site-header data-active="compare"></div>
+
+  <main id="main">
+    <div class="container">
+      <!-- Breadcrumb -->
+      <nav class="mt-4" aria-label="Đường dẫn">
+        <ol class="breadcrumb">
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><a href="rooms.html">Phòng trọ</a></li>
+          <li aria-current="page">So sánh phòng</li>
+        </ol>
+      </nav>
+
+      <div class="page-head" style="padding-top:var(--s-4)">
+        <div class="row-between">
+          <div>
+            <h1 class="h2 mb-0">Bảng so sánh phòng trọ</h1>
+            <p class="t-muted" id="compare-subtitle">So sánh trực quan các tiêu chí quan trọng để chọn phòng phù hợp nhất.</p>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-add-room" data-modal-open="add-room-dialog">
+              <i data-lucide="plus"></i>Thêm phòng so sánh
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-all" style="color:var(--c-error)">
+              <i data-lucide="trash-2"></i>Xóa tất cả
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State Container (shown when < 1 room) -->
+      <div id="compare-empty" class="card state" style="display:none;padding:var(--s-12) var(--s-6)">
+        <div class="state__icon"><i data-lucide="git-compare-arrows"></i></div>
+        <h3>Chưa có phòng nào trong danh sách so sánh</h3>
+        <p>Vui lòng duyệt danh sách phòng trọ và nhấn vào biểu tượng so sánh để đối chiếu trực quan tối đa 4 phòng.</p>
+        <div class="row-wrap justify-center mt-3">
+          <a href="rooms.html" class="btn btn-primary">
+            <i data-lucide="search"></i>Đến danh sách tìm phòng
+          </a>
+        </div>
+      </div>
+
+      <!-- Comparison Table Card -->
+      <div class="card" id="compare-table-card" style="overflow:hidden">
+        <div class="table-wrap">
+          <table class="table compare-table" id="compare-table">
+            <thead>
+              <tr id="compare-head-row">
+                <th style="width:200px">
+                  <span class="t-label">Tiêu chí so sánh</span>
+                  <div class="t-xs t-muted mt-1" id="compare-room-count">Đang so sánh 0/4 phòng</div>
+                </th>
+                <!-- Room columns injected via JS -->
+              </tr>
+            </thead>
+            <tbody id="compare-body">
+              <!-- Spec rows injected via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Quick Add Room Modal Dialog -->
+      <dialog class="modal modal-lg" id="add-room-dialog" aria-label="Thêm phòng vào bảng so sánh">
+        <div class="modal__header">
+          <span class="icon-tile is-sage"><i data-lucide="plus"></i></span>
+          <div>
+            <h2>Chọn phòng để thêm vào so sánh</h2>
+            <p>Chọn từ danh sách các phòng đang khả dụng trên hệ thống.</p>
+          </div>
+          <button class="btn btn-ghost btn-icon modal__close" data-modal-close aria-label="Đóng"><i data-lucide="x"></i></button>
+        </div>
+        <div class="modal__body">
+          <div class="grid grid-2" id="available-to-add-grid">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button class="btn btn-secondary" type="button" data-modal-close>Đóng</button>
+        </div>
+      </dialog>
+    </div>
+  </main>
+
+  <div data-site-footer></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/compare.js"></script>
+</body>
+</html>

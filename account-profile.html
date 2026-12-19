@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hồ sơ cá nhân — Trọ Sinh Viên</title>
+  <meta name="description" content="Quản lý thông tin cá nhân, cập nhật ảnh đại diện, đổi mật khẩu và xem danh sách phòng yêu thích.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="profile">
+  <div data-site-header></div>
+
+  <main id="main">
+    <div class="container py-4">
+      <!-- Breadcrumb -->
+      <nav aria-label="Đường dẫn">
+        <ol class="breadcrumb">
+          <li><a href="index.html">Trang chủ</a></li>
+          <li aria-current="page">Hồ sơ cá nhân</li>
+        </ol>
+      </nav>
+
+      <!-- Profile Header Banner -->
+      <div class="card card-body mt-4 mb-6" style="padding:var(--s-6) var(--s-8)">
+        <div class="row-between" style="flex-wrap:wrap;gap:20px">
+          <div class="row" style="gap:22px;align-items:center">
+            <!-- Avatar Upload Area -->
+            <div class="avatar-upload-wrap" id="avatar-wrap" title="Nhấp để tải lên ảnh đại diện mới">
+              <div id="prof-avatar-box">
+                <span class="avatar avatar-xl is-accent" id="prof-avatar">--</span>
+              </div>
+              <button type="button" class="btn-avatar-edit" id="btn-trigger-avatar" aria-label="Thay đổi ảnh đại diện">
+                <i data-lucide="camera" class="i-sm"></i>
+              </button>
+              <input type="file" id="inp-avatar-file" accept="image/png, image/jpeg, image/jpg, image/webp" style="display:none">
+            </div>
+
+            <div>
+              <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
+                <h1 class="h2 mb-0" id="prof-name">Đang tải hồ sơ...</h1>
+                <span class="badge badge-active" id="prof-role-badge"><i data-lucide="user" class="i-sm"></i>Thành viên</span>
+                <span class="badge badge-neutral" id="prof-status-badge"><i data-lucide="shield-check" class="i-sm"></i>Đã kích hoạt</span>
+              </div>
+              <p class="t-muted mt-1 mb-2" id="prof-email">Đang kết nối dữ liệu...</p>
+              <div class="row" style="gap:16px;font-size:var(--fs-xs);color:var(--c-muted);flex-wrap:wrap">
+                <span id="prof-phone-display"><i data-lucide="phone" class="i-xs" style="vertical-align:middle;margin-right:4px"></i>SĐT: --</span>
+                <span id="prof-joined"><i data-lucide="calendar" class="i-xs" style="vertical-align:middle;margin-right:4px"></i>Tham gia: --</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
+            <a href="student-dashboard.html" class="btn btn-primary" id="btn-goto-dash">
+              <i data-lucide="layout-dashboard"></i>Bảng điều khiển
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="tabs mb-6" role="tablist" id="prof-tabs">
+        <button type="button" class="is-active" data-prof-tab="personal" aria-selected="true">
+          <i data-lucide="user-pen" class="i-sm"></i>1. Thông tin cá nhân &amp; Nhân thân
+        </button>
+        <button type="button" data-prof-tab="saved" aria-selected="false">
+          <i data-lucide="heart" class="i-sm"></i>2. Phòng đã lưu &amp; Lịch hẹn <span class="count" id="count-saved-favs">0</span>
+        </button>
+        <button type="button" data-prof-tab="security" aria-selected="false">
+          <i data-lucide="shield-check" class="i-sm"></i>3. Bảo mật &amp; Đổi mật khẩu
+        </button>
+        <button type="button" data-prof-tab="settings" aria-selected="false">
+          <i data-lucide="settings" class="i-sm"></i>4. Cài đặt &amp; Quyền riêng tư
+        </button>
+      </div>
+
+      <!-- TAB 1: THÔNG TIN CÁ NHÂN & NHÂN THÂN -->
+      <div id="tab-pane-personal" class="card card-body" style="max-width:860px">
+        <div class="row-between mb-4 pb-2" style="border-bottom:1px solid var(--c-border)">
+          <div>
+            <h2 class="h3 mb-1">Cập nhật hồ sơ cá nhân</h2>
+            <p class="t-xs t-muted mb-0">Thông tin được sử dụng để xác thực tài khoản, lập hợp đồng thuê và liên hệ hỗ trợ.</p>
+          </div>
+          <span class="badge badge-accent" id="prof-tab-role-tag">Sinh viên</span>
+        </div>
+
+        <form id="edit-profile-form" novalidate>
+          <!-- Thông tin cơ bản chung -->
+          <div class="grid grid-2 mb-4" style="gap:16px">
+            <div class="field">
+              <label class="label" for="edit-name">Họ và tên hiển thị <span class="req">*</span></label>
+              <div class="input-group">
+                <i data-lucide="user"></i>
+                <input class="input" type="text" id="edit-name" name="hoTen" placeholder="Nhập họ và tên đầy đủ" data-validate="required|min:2" required>
+              </div>
+              <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập họ và tên.</span>
+            </div>
+
+            <div class="field">
+              <label class="label" for="edit-phone">Số điện thoại liên hệ <span class="req">*</span></label>
+              <div class="input-group">
+                <i data-lucide="phone"></i>
+                <input class="input" type="tel" id="edit-phone" name="soDienThoai" placeholder="09xxxxxxxx" data-validate="required|phone" required>
+              </div>
+              <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Số điện thoại không hợp lệ.</span>
+            </div>
+          </div>
+
+          <div class="grid grid-3 mb-4" style="gap:16px">
+            <div class="field">
+              <label class="label" for="edit-email">Địa chỉ Email</label>
+              <div class="input-group">
+                <i data-lucide="mail"></i>
+                <input class="input" type="email" id="edit-email" readonly style="background:var(--c-bg-deep);cursor:not-allowed">
+              </div>
+              <span class="hint">Email dùng để đăng nhập hệ thống.</span>
+            </div>
+
+            <div class="field">
+              <label class="label" for="edit-dob">Ngày sinh</label>
+              <div class="input-group">
+                <i data-lucide="calendar"></i>
+                <input class="input" type="date" id="edit-dob" name="ngaySinh">
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="label" for="edit-gender">Giới tính</label>
+              <div class="input-group">
+                <i data-lucide="venus-mars"></i>
+                <select class="select" id="edit-gender" name="gioiTinh">
+                  <option value="">-- Chọn giới tính --</option>
+                  <option value="Nam">Nam</option>
+                  <option value="Nu">Nữ</option>
+                  <option value="Khac">Khác</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field mb-4">
+            <label class="label" for="edit-hometown">Quê quán / Hộ khẩu thường trú</label>
+            <div class="input-group">
+              <i data-lucide="map-pin"></i>
+              <input class="input" type="text" id="edit-hometown" name="queQuan" placeholder="VD: Xã An Khánh, Huyện Châu Thành, Bến Tre">
+            </div>
+          </div>
+
+          <!-- Khối dành riêng cho Sinh viên -->
+          <div id="sec-student-info" class="card card-inset p-4 mb-4" style="background:var(--c-bg-deep)">
+            <h3 class="t-small t-strong mb-3" style="color:var(--c-primary)"><i data-lucide="graduation-cap" class="i-sm" style="vertical-align:middle;margin-right:6px"></i>Thông tin học tập &amp; Giấy tờ sinh viên</h3>
+            <div class="grid grid-3" style="gap:14px">
+              <div class="field">
+                <label class="label" for="edit-school">Trường Đại học / Cao đẳng</label>
+                <div class="input-group">
+                  <i data-lucide="building-2"></i>
+                  <input class="input" type="text" id="edit-school" name="truongHoc" placeholder="VD: ĐH Cần Thơ">
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="edit-mssv">Mã số sinh viên (MSSV)</label>
+                <div class="input-group">
+                  <i data-lucide="id-card"></i>
+                  <input class="input" type="text" id="edit-mssv" name="maSoSinhVien" placeholder="VD: B2101234">
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="edit-cccd">Số CCCD / Mã ĐDCN</label>
+                <div class="input-group">
+                  <i data-lucide="credit-card"></i>
+                  <input class="input" type="text" id="edit-cccd" name="soCccd" placeholder="12 chữ số CCCD" maxlength="20">
+                </div>
+                <span class="hint">Dùng để điền tự động khi ký HĐ thuê trọ.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Khối dành riêng cho Chủ trọ -->
+          <div id="sec-landlord-info" class="card card-inset p-4 mb-4" style="background:var(--c-bg-deep);display:none">
+            <h3 class="t-small t-strong mb-3" style="color:var(--c-accent-700)"><i data-lucide="store" class="i-sm" style="vertical-align:middle;margin-right:6px"></i>Thông tin nhà trọ &amp; Thanh toán nhận tiền thuê</h3>
+            <div class="grid grid-2 mb-3" style="gap:14px">
+              <div class="field">
+                <label class="label" for="edit-motel-name">Tên dãy trọ / Khu trọ đại diện</label>
+                <div class="input-group">
+                  <i data-lucide="home"></i>
+                  <input class="input" type="text" id="edit-motel-name" name="tenNhaTro" placeholder="VD: Nhà trọ Chánh Trực">
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="edit-landlord-cccd">Số CCCD chủ trọ (Đại diện Bên A)</label>
+                <div class="input-group">
+                  <i data-lucide="credit-card"></i>
+                  <input class="input" type="text" id="edit-landlord-cccd" name="soCccdLandlord" placeholder="12 chữ số CCCD" maxlength="20">
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-3" style="gap:14px">
+              <div class="field">
+                <label class="label" for="edit-bank-name">Ngân hàng nhận tiền</label>
+                <div class="input-group">
+                  <i data-lucide="landmark"></i>
+                  <input class="input" type="text" id="edit-bank-name" name="tenNganHang" placeholder="VD: Vietcombank / MB">
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="edit-bank-account">Số tài khoản ngân hàng</label>
+                <div class="input-group">
+                  <i data-lucide="hash"></i>
+                  <input class="input" type="text" id="edit-bank-account" name="soTaiKhoanNganHang" placeholder="VD: 0123456789">
+                </div>
+              </div>
+              <div class="field">
+                <label class="label" for="edit-bank-owner">Tên chủ tài khoản</label>
+                <div class="input-group">
+                  <i data-lucide="user-check"></i>
+                  <input class="input" type="text" id="edit-bank-owner" name="tenChuTaiKhoan" placeholder="VD: NGUYEN VAN A">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row-between pt-4" style="border-top:1px solid var(--c-border)">
+            <span class="t-xs t-muted">Nhấn Lưu để đồng bộ thông tin mới vào hệ thống</span>
+            <button type="submit" id="btn-save-profile" class="btn btn-primary btn-lg">
+              <i data-lucide="save"></i>Lưu thay đổi hồ sơ
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 2: PHÒNG ĐÃ LƯU & LỊCH HẸN -->
+      <div id="tab-pane-saved" class="stack" style="display:none">
+        <div class="row-between mb-4">
+          <div>
+            <h2 class="h3 mb-0">Danh sách phòng bạn đã lưu yêu thích</h2>
+            <p class="t-xs t-muted">Các phòng bạn nhấn nút trái tim để theo dõi tiện xem lại</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-favs" style="color:var(--c-error)">
+            <i data-lucide="trash-2"></i>Xóa toàn bộ đã lưu
+          </button>
+        </div>
+
+        <!-- Saved Rooms Grid -->
+        <div class="grid grid-4 mb-6" id="saved-rooms-grid">
+          <!-- Injected via JS -->
+        </div>
+
+        <!-- Appointments List -->
+        <div class="card p-0 mt-4" style="overflow:hidden">
+          <div class="p-4 row-between" style="border-bottom:1px solid var(--c-border)">
+            <div>
+              <h3 class="h4 mb-0"><i data-lucide="calendar-check" class="i-sm" style="vertical-align:middle;margin-right:6px"></i>Lịch hẹn xem phòng của bạn</h3>
+              <p class="t-xs t-muted mb-0">Các yêu cầu liên hệ và hẹn xem phòng trọ đã gửi tới các chủ nhà</p>
+            </div>
+            <a href="student-dashboard.html?tab=inquiries" class="btn btn-secondary btn-sm" id="btn-link-inquiries">
+              <i data-lucide="layout-dashboard"></i>Quản lý chi tiết
+            </a>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Mã hẹn &amp; Phòng trọ</th>
+                  <th>Chủ nhà</th>
+                  <th>Số điện thoại</th>
+                  <th>Khung giờ hẹn</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="profile-inquiries-body">
+                <tr><td colspan="6" class="text-center p-6 t-muted">Đang tải danh sách lịch hẹn...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: BẢO MẬT & ĐỔI MẬT KHẨU -->
+      <div id="tab-pane-security" class="card card-body" style="display:none;max-width:680px">
+        <h2 class="h3 mb-1"><i data-lucide="lock" class="i-sm" style="margin-right:6px"></i>Đổi mật khẩu tài khoản</h2>
+        <p class="t-small t-muted mb-4">Để bảo vệ an toàn cho tài khoản, hãy sử dụng mật khẩu mạnh có chứa chữ hoa, chữ thường và chữ số.</p>
+
+        <form id="form-inline-change-pw" novalidate>
+          <div class="field mb-4">
+            <label class="label" for="cur-pw">Mật khẩu hiện tại <span class="req">*</span></label>
+            <div class="input-group">
+              <i data-lucide="lock"></i>
+              <input class="input" type="password" id="cur-pw" name="currentPassword" placeholder="••••••••" data-validate="required|min:6" required>
+            </div>
+            <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập mật khẩu hiện tại.</span>
+          </div>
+
+          <hr class="mb-4">
+
+          <div class="field mb-4">
+            <label class="label" for="new-pw">Mật khẩu mới <span class="req">*</span></label>
+            <div class="input-group">
+              <i data-lucide="key-round"></i>
+              <input class="input" type="password" id="new-pw" name="newPassword" placeholder="Tối thiểu 6 ký tự" data-validate="required|min:6" required>
+            </div>
+            <div class="pw-meter mt-2" id="pw-meter-profile" data-level="0">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="hint" id="pw-hint-profile">Độ mạnh mật khẩu mới</span>
+            <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Mật khẩu mới phải từ 6 ký tự trở lên.</span>
+          </div>
+
+          <div class="field mb-5">
+            <label class="label" for="new-pw-cfm">Xác nhận mật khẩu mới <span class="req">*</span></label>
+            <div class="input-group">
+              <i data-lucide="check-check"></i>
+              <input class="input" type="password" id="new-pw-cfm" name="newPasswordConfirm" placeholder="Nhập lại mật khẩu mới" data-validate="required|match:new-pw" required>
+            </div>
+            <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Mật khẩu xác nhận không trùng khớp.</span>
+          </div>
+
+          <div class="row-between pt-3" style="border-top:1px solid var(--c-border);align-items:center">
+            <a href="forgot-password.html" class="t-small t-muted">Quên mật khẩu hiện tại?</a>
+            <button type="submit" id="btn-submit-inline-pw" class="btn btn-primary">
+              <i data-lucide="save"></i>Lưu mật khẩu mới
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 4: CÀI ĐẶT & QUYỀN RIÊNG TƯ -->
+      <div id="tab-pane-settings" class="card card-body" style="display:none;max-width:680px">
+        <h2 class="h3 mb-1"><i data-lucide="bell" class="i-sm" style="margin-right:6px"></i>Tùy chọn thông báo</h2>
+        <p class="t-small t-muted mb-4">Chọn phương thức bạn muốn nhận cập nhật từ hệ thống và khách thuê</p>
+
+        <div class="stack-sm mb-6">
+          <label class="row-between py-2" style="cursor:pointer">
+            <div>
+              <strong>Thông báo Email khi có yêu cầu liên hệ / tin mới</strong>
+              <p class="t-xs t-muted mb-0">Nhận thư điện tử ngay khi có cập nhật quan trọng</p>
+            </div>
+            <div class="switch">
+              <input type="checkbox" id="pref-email-notif" checked>
+            </div>
+          </label>
+          <hr>
+          <label class="row-between py-2" style="cursor:pointer">
+            <div>
+              <strong>Tin nhắn nhắc hạn hợp đồng / tin đăng</strong>
+              <p class="t-xs t-muted mb-0">Nhắc nhở trước 3 ngày khi sắp đến kỳ hạn</p>
+            </div>
+            <div class="switch">
+              <input type="checkbox" id="pref-sms-notif" checked>
+            </div>
+          </label>
+        </div>
+
+        <div class="card card-body" style="border-color:var(--c-error);background:#FEF2F2">
+          <h3 class="h4 mb-1 t-error"><i data-lucide="alert-octagon" class="i-sm" style="margin-right:6px"></i>Vùng nguy hiểm</h3>
+          <p class="t-small t-muted mb-4">Các thao tác này sẽ xóa vĩnh viễn tài khoản và không thể hoàn tác.</p>
+          <div class="row-between">
+            <div>
+              <strong>Xóa tài khoản cá nhân</strong>
+              <p class="t-xs t-muted mb-0">Gỡ bỏ toàn bộ thông tin tài khoản và dữ liệu liên quan khỏi máy chủ</p>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-delete-profile-account">
+              <i data-lucide="trash-2"></i>Xóa tài khoản
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div data-site-footer></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/account-profile.js"></script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dữ liệu hệ thống — Quản trị viên — Trọ Sinh Viên</title>
+  <meta name="description" content="Quản lý danh mục dữ liệu dùng chung: tiện ích phòng, trường đại học và khu vực phường xã.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="admin-data">
+  <div class="app">
+    <!-- Admin Sidebar -->
+    <aside class="sidebar" data-sidebar="admin" data-active="data"></aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="admin" data-title="Dữ liệu hệ thống"></header>
+
+      <main class="app-content" id="main">
+        <div class="app-head">
+          <div>
+            <span class="eyebrow" style="color:var(--c-accent-700)">Thiết lập dùng chung</span>
+            <h1>Quản lý dữ liệu danh mục hệ thống</h1>
+            <p>Các danh mục dùng chung hiển thị trên bộ lọc tìm kiếm và biểu mẫu đăng phòng của chủ trọ.</p>
+          </div>
+        </div>
+
+        <!-- 3 Category Navigation Tabs -->
+        <div class="tabs mb-6" role="tablist" id="cat-tabs">
+          <button type="button" class="is-active" data-cat="schools" aria-selected="true">
+            <i data-lucide="graduation-cap" class="i-sm"></i>Trường đại học <span class="count" id="count-schools">0</span>
+          </button>
+          <button type="button" data-cat="amenities" aria-selected="false">
+            <i data-lucide="sparkles" class="i-sm"></i>Danh mục tiện ích <span class="count" id="count-amenities">0</span>
+          </button>
+          <button type="button" data-cat="areas" aria-selected="false">
+            <i data-lucide="map-pin" class="i-sm"></i>Khu vực phường / xã <span class="count" id="count-areas">0</span>
+          </button>
+        </div>
+
+        <!-- CATEGORY 1: SCHOOLS -->
+        <div id="cat-schools" class="card">
+          <div class="card-header">
+            <div>
+              <h2>Danh sách các trường đại học lân cận</h2>
+              <p class="t-xs t-muted">Điểm mốc tính bán kính và khoảng cách đến phòng trọ</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-school">
+              <i data-lucide="plus"></i>Thêm trường mới
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Mã định danh</th>
+                  <th>Tên đầy đủ trường</th>
+                  <th>Mã trường</th>
+                  <th>Tọa độ GPS (Vĩ độ, Kinh độ)</th>
+                  <th style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="schools-table-body">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CATEGORY 2: AMENITIES -->
+        <div id="cat-amenities" class="card" style="display:none">
+          <div class="card-header">
+            <div>
+              <h2>Danh mục tiện ích phòng trọ</h2>
+              <p class="t-xs t-muted">Các tiện ích cho phép chủ trọ tích chọn và sinh viên dùng để lọc</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-amenity">
+              <i data-lucide="plus"></i>Thêm tiện ích mới
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Mã tiện ích</th>
+                  <th>Biểu tượng Icon</th>
+                  <th>Tên hiển thị</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="amenities-table-body">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CATEGORY 3: AREAS -->
+        <div id="cat-areas" class="card" style="display:none">
+          <div class="card-header">
+            <div>
+              <h2>Danh mục khu vực (Phường / Xã / Quận)</h2>
+              <p class="t-xs t-muted">Địa bàn phân bố các dãy phòng trọ sinh viên</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-area">
+              <i data-lucide="plus"></i>Thêm khu vực mới
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Mã khu vực</th>
+                  <th>Cấp xã (Xã / Phường / Đặc khu)</th>
+                  <th>Quận / Huyện / Phân khu</th>
+                  <th>Cấp tỉnh (Tỉnh / TP)</th>
+                  <th style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="areas-table-body">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal thêm & sửa dữ liệu hệ thống -->
+  <dialog class="modal" id="data-input-dialog" aria-labelledby="data-input-title" style="max-width:560px">
+    <div class="modal__header">
+      <div>
+        <h2 class="modal__title" id="data-input-title">Thêm mục mới</h2>
+        <p class="t-xs t-muted mb-0" id="data-input-desc">Nhập thông tin vào danh mục hệ thống</p>
+      </div>
+      <button class="btn btn-ghost btn-icon modal__close" id="btn-close-data-dialog" aria-label="Đóng"><i data-lucide="x"></i></button>
+    </div>
+    <form id="form-data-input">
+      <div class="modal__body stack" style="gap:14px">
+        <!-- Fields for SCHOOL -->
+        <div id="fields-school" class="stack" style="gap:12px; display:none">
+          <div class="field">
+            <label class="label" for="inp-school-name">Tên trường đại học / cao đẳng <span class="req">*</span></label>
+            <input class="input" type="text" id="inp-school-name" placeholder="VD: Trường Đại học Đồng Tháp">
+          </div>
+          <div class="grid grid-2" style="gap:10px">
+            <div class="field">
+              <label class="label" for="inp-school-short">Mã trường (quy ước / tuyển sinh) <span class="req">*</span></label>
+              <input class="input" type="text" id="inp-school-short" placeholder="VD: SPD, CTU, DTH...">
+            </div>
+            <div class="field">
+              <label class="label" for="inp-school-address">Địa chỉ cơ sở</label>
+              <input class="input" type="text" id="inp-school-address" placeholder="VD: 783 Phạm Hữu Lầu, TP. Cao Lãnh">
+            </div>
+          </div>
+          <div class="grid grid-2" style="gap:10px">
+            <div class="field">
+              <label class="label" for="inp-school-lat">Vĩ độ (Latitude) <span class="req">*</span></label>
+              <input class="input" type="number" id="inp-school-lat" value="10.4578" step="any" placeholder="VD: 10.4578 (hoặc dán từ Google Maps)">
+            </div>
+            <div class="field">
+              <label class="label" for="inp-school-lng">Kinh độ (Longitude) <span class="req">*</span></label>
+              <input class="input" type="number" id="inp-school-lng" value="105.6324" step="any" placeholder="VD: 105.6324 (hoặc dán từ Google Maps)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Fields for AMENITY -->
+        <div id="fields-amenity" class="stack" style="gap:12px; display:none">
+          <div class="field">
+            <label class="label" for="inp-amenity-name">Tên tiện ích phòng trọ <span class="req">*</span></label>
+            <input class="input" type="text" id="inp-amenity-name" placeholder="VD: Khóa vân tay, Bếp từ, Ban công riêng">
+          </div>
+          <div class="grid grid-2" style="gap:10px">
+            <div class="field">
+              <label class="label" for="inp-amenity-code">Mã tiện ích (Slug) <span class="req">*</span></label>
+              <input class="input" type="text" id="inp-amenity-code" placeholder="VD: smart-lock, induction-cooker">
+            </div>
+            <div class="field">
+              <label class="label" for="inp-amenity-icon">Biểu tượng Icon (Nhập tên icon) <span class="req">*</span></label>
+              <input class="input" type="text" id="inp-amenity-icon" list="dl-amenity-icons" placeholder="VD: wifi, snowflake, car, key...">
+              <datalist id="dl-amenity-icons">
+                <option value="check">Check (Mặc định)</option>
+                <option value="wifi">Wifi (Internet)</option>
+                <option value="wind">Wind (Điều hòa / Quạt gió)</option>
+                <option value="snowflake">Snowflake (Tủ lạnh / Máy lạnh)</option>
+                <option value="flame">Flame (Bếp nấu ăn)</option>
+                <option value="tv">TV (Truyền hình)</option>
+                <option value="washing-machine">Washing Machine (Máy giặt)</option>
+                <option value="shield-check">Shield Check (An ninh / Camera)</option>
+                <option value="car">Car (Nhà để xe)</option>
+                <option value="key">Key (Khóa cổng riêng / Giờ giấc tự do)</option>
+                <option value="bath">Bath (WC riêng)</option>
+                <option value="sparkles">Sparkles (Tiện ích cao cấp)</option>
+                <option value="fan">Fan (Quạt máy)</option>
+                <option value="bed">Bed (Giường nệm)</option>
+                <option value="camera">Camera (Camera giám sát)</option>
+                <option value="sun">Sun (Ban công thoáng)</option>
+              </datalist>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fields for AREA -->
+        <div id="fields-area" class="stack" style="gap:12px; display:none">
+          <div class="field">
+            <label class="label" for="inp-area-ward">Tên Đơn vị Cấp xã (Xã / Phường / Đặc khu) <span class="req">*</span></label>
+            <input class="input" type="text" id="inp-area-ward" placeholder="VD: Phường Xuân Khánh, Xã Phong Điền, Đặc khu Phú Quốc...">
+          </div>
+          <div class="grid grid-2" style="gap:10px">
+            <div class="field">
+              <label class="label" for="inp-area-district">Quận / Huyện / Phân khu (Tùy chọn)</label>
+              <input class="input" type="text" id="inp-area-district" list="dl-area-districts" placeholder="VD: Ninh Kiều, Phong Điền (hoặc để trống)">
+              <datalist id="dl-area-districts">
+                <option value="Ninh Kiều">Ninh Kiều</option>
+                <option value="Cái Răng">Cái Răng</option>
+                <option value="Bình Thủy">Bình Thủy</option>
+                <option value="Ô Môn">Ô Môn</option>
+                <option value="Thốt Nốt">Thốt Nốt</option>
+                <option value="Phong Điền">Phong Điền</option>
+              </datalist>
+            </div>
+            <div class="field">
+              <label class="label" for="inp-area-city">Cấp tỉnh (Tỉnh / TP trực thuộc TW) <span class="req">*</span></label>
+              <input class="input" type="text" id="inp-area-city" placeholder="VD: TP. Cần Thơ, TP. Hồ Chí Minh, Kiên Giang..." value="TP. Cần Thơ" required>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-data-dialog">Hủy</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-data-dialog"><i data-lucide="plus"></i>Xác nhận thêm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/admin-data.js"></script>
+</body>
+</html>

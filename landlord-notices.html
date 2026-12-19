@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng tin xóm trọ — Chủ trọ — Trọ Sinh Viên</title>
+  <meta name="description" content="Quản lý và đăng thông báo, tin tức nội bộ gửi tới sinh viên đang thuê trọ.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="landlord-notices">
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" data-sidebar="landlord" data-active="notices"></aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="landlord" data-title="Bảng tin xóm trọ"></header>
+
+      <main class="app-content" id="main">
+        <div class="app-head">
+          <div>
+            <span class="eyebrow">Thông báo &amp; Tin tức nội bộ</span>
+            <h1>Bảng tin xóm trọ</h1>
+            <p>Đăng tải các thông báo (tiền điện nước, an ninh, bảo trì, vệ sinh...) gửi trực tiếp đến toàn thể khách thuê hoặc từng phòng cụ thể. Tin đăng không cần xét duyệt và có hiệu lực tức thì.</p>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-primary" id="btn-open-create">
+              <i data-lucide="plus-circle"></i> Đăng thông báo mới
+            </button>
+          </div>
+        </div>
+
+        <!-- Bộ lọc -->
+        <div class="filter-bar-notices">
+          <div class="input-group">
+            <i data-lucide="search"></i>
+            <input type="text" id="filter-search" class="input" placeholder="Tìm theo tiêu đề, nội dung...">
+          </div>
+          <div>
+            <select id="filter-room" class="select">
+              <option value="TatCa">Tất cả phạm vi</option>
+              <option value="Chung">Chung toàn xóm</option>
+              <!-- Danh sách phòng sẽ được render bằng JS -->
+            </select>
+          </div>
+          <div>
+            <select id="filter-type" class="select">
+              <option value="TatCa">Tất cả loại tin</option>
+              <option value="Chung">Thông báo chung</option>
+              <option value="DienNuoc">Tiền điện &amp; nước</option>
+              <option value="AnNinh">An ninh trật tự</option>
+              <option value="VeSinh">Vệ sinh môi trường</option>
+              <option value="ThuTien">Thu tiền phòng</option>
+            </select>
+          </div>
+          <div>
+            <select id="filter-priority" class="select">
+              <option value="TatCa">Tất cả mức độ</option>
+              <option value="BinhThuong">Bình thường</option>
+              <option value="QuanTrong">Quan trọng</option>
+              <option value="KhanCap">Khẩn cấp</option>
+            </select>
+          </div>
+          <div>
+            <select id="filter-status" class="select">
+              <option value="all">Tất cả hạn tin</option>
+              <option value="con-han">Còn hạn</option>
+              <option value="het-han">Đã hết hạn</option>
+            </select>
+          </div>
+          <div>
+            <button type="button" class="btn btn-secondary btn-icon" id="btn-reset-filters" title="Đặt lại bộ lọc">
+              <i data-lucide="rotate-ccw"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Thống kê nhanh -->
+        <div class="grid grid-4 mb-6" style="gap:14px">
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Tổng thông báo</span>
+              <span class="icon-tile"><i data-lucide="bell"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-total">0</div>
+            <div class="stat-card__foot">Toàn bộ thông báo đã phát hành</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Đang ghim đầu bảng</span>
+              <span class="icon-tile is-accent"><i data-lucide="pin"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-pinned" style="color:var(--c-accent-700)">0</div>
+            <div class="stat-card__foot">Hiển thị ưu tiên đầu trang</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Khẩn cấp / Quan trọng</span>
+              <span class="icon-tile is-error"><i data-lucide="alert-triangle"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-urgent" style="color:var(--c-error)">0</div>
+            <div class="stat-card__foot">Mức độ ưu tiên cao</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Tin đã hết hạn</span>
+              <span class="icon-tile"><i data-lucide="clock"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-expired" style="color:var(--c-muted)">0</div>
+            <div class="stat-card__foot">Đã tự động ẩn khỏi sinh viên</div>
+          </div>
+        </div>
+
+        <!-- Danh sách bảng tin -->
+        <div id="notices-container" class="grid grid-2" style="gap:18px">
+          <div class="card p-4 text-center t-muted" style="grid-column:1/-1">
+            <i data-lucide="loader-2" class="spin mb-2" style="width:28px;height:28px;display:inline-block"></i>
+            <div>Đang tải bảng tin xóm trọ...</div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Đăng/Sửa thông báo -->
+  <dialog class="modal modal-lg" id="notice-modal">
+    <div class="modal__header">
+      <span class="icon-tile is-accent"><i data-lucide="bell-ring"></i></span>
+      <div>
+        <h2 id="modal-title">Đăng thông báo mới</h2>
+        <p class="t-xs t-muted">Gửi thông báo nhanh đến toàn bộ người thuê hoặc từng phòng cụ thể</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-icon modal__close" id="btn-close-modal" aria-label="Đóng">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <form id="form-notice" class="modal__form">
+      <div class="modal__body stack" style="gap:14px">
+        <input type="hidden" id="notice-id">
+
+      <div class="field">
+        <label class="label" for="inp-title">Tiêu đề thông báo <span class="req">*</span></label>
+        <input type="text" id="inp-title" class="input" placeholder="Ví dụ: Lịch thu tiền phòng tháng này, Cắt điện bảo trì..." required maxlength="250">
+      </div>
+
+      <div class="grid grid-2" style="gap:12px">
+        <div class="field">
+          <label class="label" for="inp-type">Loại thông báo</label>
+          <select id="inp-type" class="select">
+            <option value="Chung">Thông báo chung</option>
+            <option value="DienNuoc">Tiền điện &amp; nước</option>
+            <option value="AnNinh">An ninh trật tự</option>
+            <option value="VeSinh">Vệ sinh môi trường</option>
+            <option value="ThuTien">Thu tiền phòng</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label class="label" for="inp-priority">Mức độ ưu tiên</label>
+          <select id="inp-priority" class="select">
+            <option value="BinhThuong">Bình thường</option>
+            <option value="QuanTrong">Quan trọng (Màu vàng)</option>
+            <option value="KhanCap">Khẩn cấp (Màu đỏ)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="gap:12px">
+        <div class="field">
+          <label class="label" for="inp-room">Phạm vi gửi thông báo</label>
+          <select id="inp-room" class="select">
+            <option value="Chung">Gửi toàn bộ xóm trọ</option>
+            <!-- Danh sách phòng sẽ được render bằng JS -->
+          </select>
+          <span class="hint">Chọn phòng cụ thể nếu thông báo chỉ áp dụng cho phòng đó.</span>
+        </div>
+
+        <div class="field">
+          <label class="label" for="inp-expiry">Thời hạn hiển thị (Tùy chọn)</label>
+          <input type="datetime-local" id="inp-expiry" class="input">
+          <span class="hint">Tự động ẩn sau mốc này. Để trống nếu không có thời hạn.</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="check">
+          <input type="checkbox" id="inp-pinned">
+          <span>Ghim thông báo này lên đầu bảng tin</span>
+        </label>
+      </div>
+
+      <div class="field">
+        <label class="label" for="inp-content">Nội dung chi tiết <span class="req">*</span></label>
+        <textarea id="inp-content" class="textarea" rows="4" placeholder="Nhập đầy đủ chi tiết thông báo, căn dặn sinh viên..." required maxlength="4000"></textarea>
+      </div>
+
+      <!-- Đính kèm ảnh -->
+      <div class="field">
+        <label class="label">Hình ảnh đính kèm (Tùy chọn)</label>
+        <div class="row" style="gap:12px;flex-wrap:wrap">
+          <input type="file" id="inp-image-file" accept="image/jpeg,image/png,image/webp" style="display:none">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-trigger-upload">
+            <i data-lucide="image"></i> Chọn tệp ảnh tải lên
+          </button>
+          <span class="t-small t-muted" id="upload-status-text">Tối đa 5MB (.jpg, .png, .webp)</span>
+        </div>
+
+        <input type="hidden" id="inp-image-url">
+
+        <!-- Preview ảnh đã chọn/tải lên -->
+        <div id="image-preview-wrapper" class="mt-2" style="display:none;position:relative;max-width:280px">
+          <img id="image-preview-img" src="" alt="Ảnh thông báo" style="width:100%;height:150px;object-fit:cover;border-radius:var(--r-md);border:1px solid var(--c-border)">
+          <button type="button" id="btn-remove-image" class="btn btn-icon btn-secondary btn-sm" style="position:absolute;top:6px;right:6px;background:rgba(255,255,255,0.9);color:var(--c-error)" title="Gỡ ảnh">
+            <i data-lucide="trash-2"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal__footer row-between pt-3" style="border-top:1px solid var(--c-border);margin-top:auto">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Hủy bỏ</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-notice">
+          <i data-lucide="check"></i> Đăng thông báo
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Lightbox Modal xem ảnh to -->
+  <dialog class="modal" id="lightbox-modal" style="max-width:92vw;max-height:92vh;padding:12px;background:rgba(30,22,14,0.95);border:1px solid rgba(255,255,255,0.2)">
+    <div style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%">
+      <button type="button" class="btn btn-icon btn-secondary modal__close" id="btn-close-lightbox" style="position:absolute;top:0;right:0;z-index:2;background:rgba(255,255,255,0.2);color:#fff;border:none">
+        <i data-lucide="x"></i>
+      </button>
+      <img id="lightbox-img" src="" alt="Ảnh phóng to" style="max-width:100%;max-height:85vh;object-fit:contain;border-radius:var(--r-md)">
+    </div>
+  </dialog>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/landlord-notices.js"></script>
+</body>
+</html>

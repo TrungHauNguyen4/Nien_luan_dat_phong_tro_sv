@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chi tiết phòng trọ — Trọ Sinh Viên</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+<body data-page="room-detail" class="has-mobile-cta">
+  <div data-site-header data-active="rooms"></div>
+
+  <main id="main">
+    <div class="container">
+      <!-- Breadcrumb -->
+      <nav class="mt-4" aria-label="Đường dẫn">
+        <ol class="breadcrumb">
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><a href="rooms.html">Phòng trọ</a></li>
+          <li aria-current="page" id="bc-room-title">Chi tiết phòng</li>
+        </ol>
+      </nav>
+
+      <!-- Photo Gallery -->
+      <section class="gallery mt-4" id="room-gallery" aria-label="Hình ảnh phòng"></section>
+
+      <!-- Detail Layout: Main Content + Sticky Aside -->
+      <div class="detail-layout">
+        <!-- Main Column -->
+        <div class="stack-lg">
+          <!-- Main Specs Header -->
+          <div class="card detail-section">
+            <div class="row-between mb-2">
+              <div class="row-wrap" id="room-badges"></div>
+              <span class="t-xs t-muted" id="room-posted-time"></span>
+            </div>
+
+            <h1 class="h2" id="detail-title">Đang tải thông tin phòng...</h1>
+            <p class="t-muted row mb-4" id="detail-address"><i data-lucide="map-pin" class="i-sm"></i><span>Đang cập nhật</span></p>
+
+            <!-- Key Facts -->
+            <div class="facts">
+              <div class="fact">
+                <span>Diện tích</span>
+                <strong id="fact-area">-- m²</strong>
+              </div>
+              <div class="fact">
+                <span>Loại phòng</span>
+                <strong id="fact-type">--</strong>
+              </div>
+              <div class="fact">
+                <span>Đặt cọc</span>
+                <strong id="fact-deposit">-- tháng</strong>
+              </div>
+              <div class="fact">
+                <span>Sức chứa</span>
+                <strong id="fact-people">Tối đa 2 người</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description & Rules -->
+          <div class="card detail-section">
+            <h2><i data-lucide="file-text"></i>Mô tả chi tiết &amp; Điều kiện thuê</h2>
+            <div class="t-body stack-sm" id="detail-desc">
+              <!-- Nạp động từ room.description -->
+            </div>
+
+            <hr>
+            <h3 class="h4 mb-3">Quy định và lưu ý khi thuê</h3>
+            <ul class="list-plain stack-sm t-small" id="detail-rules-list">
+              <!-- Nạp động từ room.minContract và room.curfew -->
+            </ul>
+          </div>
+
+          <!-- Transparent Extra Costs Breakdown -->
+          <div class="card detail-section">
+            <h2><i data-lucide="receipt"></i>Bảng kê chi phí sinh hoạt minh bạch</h2>
+            <p class="t-muted t-small">Chủ trọ cam kết công khai các khoản phí định kỳ, không phát sinh chi phí ẩn ngoài hợp đồng.</p>
+            <table class="table mt-3">
+              <thead>
+                <tr>
+                  <th scope="col">Khoản chi</th>
+                  <th scope="col">Đơn giá</th>
+                  <th scope="col">Cách tính</th>
+                  <th scope="col">Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody id="costs-table-body">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Amenities Grid -->
+          <div class="card detail-section">
+            <h2><i data-lucide="sparkles"></i>Tiện ích phòng &amp; Nhà trọ</h2>
+            <div class="amenity-list" id="detail-amenities">
+              <!-- Injected via JS -->
+            </div>
+          </div>
+
+          <!-- Map & Surrounding Schools (Hybrid Google Maps & Radius) -->
+          <div class="card detail-section" id="sec-room-location">
+            <div class="row-between mb-2" style="flex-wrap:wrap;gap:10px">
+              <div>
+                <h2 style="margin-bottom:2px"><i data-lucide="map-pin"></i>Vị trí &amp; Bản đồ Google Maps</h2>
+                <p class="t-muted t-small mb-0">Xác thực vị trí phòng trọ trên nền tảng bản đồ số hóa vệ tinh</p>
+              </div>
+              <div class="tab-pills" id="map-mode-tabs" style="display:flex;gap:6px">
+                <button type="button" class="btn btn-sm btn-primary" id="tab-ggmap" data-target="ggmap">
+                  <i data-lucide="map"></i>Google Maps thực tế
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary" id="tab-radius" data-target="radius">
+                  <i data-lucide="compass"></i>Bán kính các trường lân cận
+                </button>
+              </div>
+            </div>
+            
+            <!-- Google Maps Embed Container -->
+            <div id="ggmap-embed-container" style="position:relative;border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow-sm);border:1px solid var(--c-border);margin-top:14px">
+              <iframe 
+                id="ggmap-iframe"
+                src="about:blank"
+                width="100%" 
+                height="360" 
+                style="border:0;display:block;" 
+                allowfullscreen="" 
+                loading="lazy" 
+                referrerpolicy="strict-origin-when-cross-origin">
+              </iframe>
+              <div style="position:absolute;bottom:12px;left:12px;display:flex;gap:8px;z-index:2;flex-wrap:wrap">
+                <a id="btn-open-ggmap" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="box-shadow:0 2px 8px rgba(0,0,0,0.25)">
+                  <i data-lucide="external-link"></i>Mở trên Google Maps
+                </a>
+                <a id="btn-directions-ggmap" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="box-shadow:0 2px 8px rgba(0,0,0,0.25);background:#fff">
+                  <i data-lucide="navigation"></i>Chỉ đường bằng Google Maps
+                </a>
+              </div>
+            </div>
+
+            <!-- Leaflet Radius Map Container (Toggled via tab) -->
+            <div id="detail-map-wrapper" style="display:none;position:relative;margin-top:14px">
+              <div id="detail-map" class="map" style="height:360px;border-radius:var(--r-md)"></div>
+            </div>
+
+          </div>
+
+          <!-- Report / Safety Notice -->
+          <div class="alert alert-info">
+            <i data-lucide="shield-check"></i>
+            <div>
+              <div class="alert-title">Mẹo an toàn khi đi xem trọ</div>
+              <p>Nên đi xem phòng vào ban ngày cùng bạn bè, kiểm tra kỹ công tơ điện nước và yêu cầu ghi rõ điều khoản tiền cọc trong hợp đồng văn bản trước khi ký.</p>
+            </div>
+          </div>
+
+          <div class="row-between" style="padding:var(--s-2) 0">
+            <span class="t-xs t-muted">Mã phòng: <strong id="code-display">P000</strong></span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-report-room" style="color:var(--c-error)">
+              <i data-lucide="flag"></i>Báo cáo tin đăng có sai phạm
+            </button>
+          </div>
+        </div>
+
+        <!-- Sticky Sidebar (Price & Landlord Contact) -->
+        <aside class="detail-aside">
+          <!-- Price Card -->
+          <div class="card price-card">
+            <span class="t-label">Giá thuê niêm yết</span>
+            <div class="row-between mt-2">
+              <div class="t-price" id="detail-price">-- đ<small>/tháng</small></div>
+              <span id="price-per-m2" class="badge badge-neutral">-- đ/m²</span>
+            </div>
+
+            <dl class="kv mt-4">
+              <dt>Tiền đặt cọc:</dt>
+              <dd id="side-deposit">1 tháng tiền phòng</dd>
+              <dt>Tình trạng:</dt>
+              <dd id="side-status"><span class="badge badge-available">Còn phòng</span></dd>
+              <dt>Hợp đồng:</dt>
+              <dd>Tối thiểu 6 tháng</dd>
+            </dl>
+
+            <div class="stack-sm mt-4">
+              <a href="#" id="btn-contact-main" class="btn btn-accent btn-lg btn-block">
+                <i data-lucide="message-square-quote"></i>Liên hệ đặt lịch hẹn
+              </a>
+              <div class="row">
+                <button type="button" id="btn-fav-detail" class="btn btn-secondary grow">
+                  <i data-lucide="heart"></i><span>Lưu phòng</span>
+                </button>
+                <button type="button" id="btn-compare-detail" class="btn btn-secondary grow">
+                  <i data-lucide="git-compare-arrows"></i><span>So sánh</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Landlord Profile Card -->
+          <div class="card detail-section">
+            <span class="t-label mb-2" style="display:block">Thông tin chủ nhà</span>
+            <div class="landlord-card mb-4">
+              <span class="avatar avatar-lg is-accent" id="landlord-avatar">CL</span>
+              <div>
+                <strong class="h4" id="landlord-name" style="margin:0;display:block">Cô Lan</strong>
+                <span class="t-xs t-muted" id="landlord-joined">Chủ trọ từ 2024</span>
+                <div class="badge badge-active mt-1" style="font-size:11px"><i data-lucide="shield-check" class="i-sm"></i>Đã xác thực giấy tờ</div>
+              </div>
+            </div>
+
+            <ul class="list-plain stack-sm t-small mb-4">
+              <li class="row-between"><span>Số phòng đang quản lý:</span><strong id="landlord-rooms-count">8 phòng</strong></li>
+              <li class="row-between"><span>Tỷ lệ phản hồi tin nhắn:</span><strong class="t-success">96% (trong vòng 1 giờ)</strong></li>
+            </ul>
+
+            <div class="p-3 row-between" style="background:var(--c-surface-alt, #F9FAFB);border:1px solid var(--c-border);border-radius:var(--r-md)">
+              <span class="t-xs t-muted row" style="gap:6px;align-items:center">
+                <i data-lucide="phone" class="i-xs"></i>SĐT liên hệ:
+              </span>
+              <strong id="landlord-phone" style="font-size:14px;color:var(--c-text)">09xx xxx xxx</strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Similar Rooms Section -->
+      <section class="section" aria-labelledby="similar-title">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Gợi ý dành cho bạn</span>
+            <h2 id="similar-title" class="mt-2">Phòng trọ tương tự trong khu vực</h2>
+          </div>
+          <a class="btn btn-secondary" href="rooms.html">Xem danh sách đầy đủ <i data-lucide="arrow-right"></i></a>
+        </div>
+        <div class="grid grid-4" id="similar-rooms-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Mobile Floating Bottom Action Bar -->
+  <aside class="mobile-cta" aria-label="Thao tác liên hệ">
+    <div class="grow">
+      <span class="t-xs t-muted" style="display:block">Giá thuê</span>
+      <strong class="t-price" id="mobile-price" style="font-size:1.15rem">-- đ<small>/th</small></strong>
+    </div>
+    <button type="button" class="btn btn-secondary btn-icon" id="mobile-fav-btn" aria-label="Lưu phòng"><i data-lucide="heart"></i></button>
+    <a href="#" id="mobile-contact-link" class="btn btn-accent grow">
+      <i data-lucide="message-square"></i>Liên hệ ngay
+    </a>
+  </aside>
+
+  <!-- Photo Lightbox Dialog -->
+  <dialog class="modal lightbox" id="lightbox-dialog" aria-label="Xem ảnh phòng kích thước lớn">
+    <div style="position:relative">
+      <button class="btn btn-ghost btn-icon" data-modal-close style="position:absolute;top:10px;right:10px;color:#fff;background:rgba(0,0,0,.5);z-index:2" aria-label="Đóng"><i data-lucide="x"></i></button>
+      <img id="lightbox-img" src="" alt="Ảnh phòng phóng to">
+      <div class="modal__footer">
+        <span id="lightbox-caption">Ảnh 1 / 3</span>
+        <div class="row">
+          <button class="btn btn-secondary btn-sm" id="btn-lb-prev"><i data-lucide="chevron-left"></i>Trước</button>
+          <button class="btn btn-secondary btn-sm" id="btn-lb-next">Sau<i data-lucide="chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Report Room Dialog -->
+  <dialog class="modal" id="report-dialog" aria-label="Báo cáo tin đăng">
+    <form method="dialog" id="report-form">
+      <div class="modal__header">
+        <span class="icon-tile is-error"><i data-lucide="flag"></i></span>
+        <div>
+          <h2>Báo cáo tin đăng</h2>
+          <p>Giúp cộng đồng sinh viên xây dựng môi trường tìm phòng an toàn và minh bạch.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon modal__close" type="button" data-modal-close aria-label="Đóng"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal__body stack">
+        <div class="field">
+          <label class="label" for="report-reason">Lý do báo cáo <span class="req">*</span></label>
+          <select class="select" id="report-reason" required>
+            <option value="">-- Chọn lý do chính --</option>
+            <option value="fake_price">Giá thực tế cao hơn giá đăng trên web</option>
+            <option value="fake_photo">Ảnh không đúng thực tế khi đến xem</option>
+            <option value="rented_already">Phòng đã cho thuê từ lâu nhưng vẫn hiển thị</option>
+            <option value="scam_deposit">Có dấu hiệu lừa đảo bắt chuyển cọc trước</option>
+            <option value="wrong_location">Địa chỉ sai lệch quá xa so với tin</option>
+            <option value="other">Lý do khác</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="report-details">Mô tả chi tiết <span class="opt">(tùy chọn)</span></label>
+          <textarea class="textarea" id="report-details" rows="3" placeholder="Vui lòng cung cấp thêm thông tin hoặc bằng chứng (nếu có)..."></textarea>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn-secondary" type="button" data-modal-close>Hủy bỏ</button>
+        <button class="btn btn-danger" type="submit" id="btn-submit-report">Gửi báo cáo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div data-site-footer></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/pages/room-detail.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập — Trọ Sinh Viên</title>
+  <meta name="description" content="Đăng nhập tài khoản Trọ Sinh Viên để tìm phòng hoặc quản lý phòng cho thuê.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+
+<body data-page="login">
+  <div class="auth">
+    <!-- Left Skeuomorphic Bulletin Board -->
+    <div class="auth__board">
+      <div>
+        <a class="logo logo--light" href="index.html">
+          <img src="assets/img/logo.jpg" alt="Logo" style="height:38px;width:auto;object-fit:contain">
+          <span class="logo__text"><span class="logo__name">TRỌ SINH VIÊN</span><span class="logo__tag">Nền tảng tìm trọ
+              gần trường</span></span>
+        </a>
+      </div>
+
+      <div class="auth__notes">
+        <div class="note-paper pin" style="color:#000">
+          <h4 style="color:#000">Ghi nhớ quan trọng</h4>
+          <p class="t-small" style="color:#000">Không chuyển tiền cọc giữ chỗ khi chưa xem phòng trực tiếp và chưa gặp
+            chủ nhà
+            nhé!</p>
+        </div>
+        <div class="note-paper pin" style="color:#000">
+          <h4 style="color:#000">Dành cho chủ trọ</h4>
+          <p class="t-small" style="color:#000">Đăng tin miễn phí, tiếp cận hàng ngàn sinh viên các trường đại học mỗi
+            tháng.</p>
+        </div>
+      </div>
+
+      <div class="t-xs" style="opacity:.75">
+        © 2026 TRỌ SINH VIÊN
+      </div>
+    </div>
+
+    <!-- Right Login Card -->
+    <div class="auth__main">
+      <div class="card auth-card">
+        <div class="mb-4 text-center">
+          <h1>Đăng nhập</h1>
+          <p class="t-muted">Chào mừng bạn quay trở lại với Trọ Sinh Viên</p>
+        </div>
+
+        <form id="login-form" novalidate>
+          <div class="field mb-4">
+            <label class="label" for="login-email">Địa chỉ Email hoặc Tên đăng nhập <span class="req">*</span></label>
+            <div class="input-group">
+              <i data-lucide="mail"></i>
+              <input class="input" type="email" id="login-email" name="email" value="" placeholder="email@example.com"
+                data-validate="required|email" required>
+            </div>
+            <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập email hợp lệ.</span>
+          </div>
+
+          <div class="field mb-4">
+            <div class="row-between mb-1">
+              <label class="label" for="login-pw">Mật khẩu <span class="req">*</span></label>
+              <a href="forgot-password.html" class="t-xs">Quên mật khẩu?</a>
+            </div>
+            <div class="input-group">
+              <i data-lucide="lock"></i>
+              <input class="input has-suffix" type="password" id="login-pw" name="password" value=""
+                placeholder="••••••••" data-validate="required|min:6" required>
+              <button type="button" class="btn btn-ghost btn-icon suffix" id="btn-toggle-pw" aria-label="Hiện mật khẩu"
+                style="right:4px;pointer-events:auto;cursor:pointer;z-index:2">
+                <i data-lucide="eye" class="i-sm"></i>
+              </button>
+            </div>
+            <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Mật khẩu phải từ 6 ký tự.</span>
+          </div>
+
+          <div class="row-between mb-5">
+            <label class="check">
+              <input type="checkbox" id="chk-remember" name="remember" checked>
+              <span>Ghi nhớ đăng nhập</span>
+            </label>
+          </div>
+
+          <button type="submit" id="btn-submit-login" class="btn btn-primary btn-lg btn-block mb-4">
+            <i data-lucide="log-in"></i>Đăng nhập ngay
+          </button>
+
+          <div class="auth-divider">hoặc</div>
+
+          <p class="t-small t-center mb-0">
+            Chưa có tài khoản? <a href="register.html" class="t-strong">Đăng ký thành viên mới</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/login.js"></script>
+</body>
+
+</html>

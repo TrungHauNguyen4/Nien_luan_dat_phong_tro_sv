@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Danh sách phòng trọ — Tìm kiếm & Lọc — Trọ Sinh Viên</title>
+  <meta name="description" content="Danh sách phòng trọ sinh viên: lọc theo giá, khu vực, trường học, tiện ích; chuyển đổi chế độ xem danh sách hoặc bản đồ.">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+</head>
+<body data-page="rooms">
+  <div data-site-header></div>
+
+  <main id="main">
+    <div class="container">
+      <!-- Breadcrumb -->
+      <nav class="mt-4" aria-label="Đường dẫn">
+        <ol class="breadcrumb">
+          <li><a href="index.html">Trang chủ</a></li>
+          <li aria-current="page" id="breadcrumb-current">Tìm kiếm phòng trọ</li>
+        </ol>
+      </nav>
+
+      <div class="page-head" style="padding-top:var(--s-4)">
+        <div class="row-between">
+          <div>
+            <h1 class="h2 mb-0" id="page-heading">Phòng trọ sinh viên</h1>
+            <p id="results-count" class="t-muted">Đang tìm phòng phù hợp...</p>
+          </div>
+          <div class="row-wrap">
+            <button class="btn btn-secondary mobile-filter-btn" type="button" data-drawer-open="filter-drawer" aria-controls="filter-drawer">
+              <i data-lucide="sliders-horizontal"></i>Bộ lọc <span class="badge badge-accent" id="filter-badge" style="display:none">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active filters bar -->
+      <div class="active-filters" id="active-filters-bar" aria-label="Các bộ lọc đang áp dụng" style="display:none">
+        <span class="t-xs t-muted t-strong">Đang lọc:</span>
+        <div class="row-wrap" id="active-chips"></div>
+        <button type="button" class="btn btn-link t-xs" id="clear-all-filters">Xóa tất cả</button>
+      </div>
+
+      <!-- Main Results Layout -->
+      <div class="results-layout" id="main-layout">
+        <!-- Sidebar Filters Desktop -->
+        <aside class="card filters filters-desktop" aria-label="Bộ lọc tìm kiếm">
+          <div class="card-header">
+            <h3><i data-lucide="sliders-horizontal" class="i-sm"></i>Bộ lọc tìm kiếm</h3>
+            <button type="button" class="btn btn-link t-xs" id="reset-desktop-filters">Đặt lại</button>
+          </div>
+          <form id="filter-form">
+            <!-- Keyword search -->
+            <div class="filter-group">
+              <label class="label" for="filter-keyword">Từ khóa</label>
+              <div class="input-group">
+                <i data-lucide="search"></i>
+                <input class="input input-sm" type="search" id="filter-keyword" name="q" placeholder="Tên đường, đặc điểm...">
+              </div>
+            </div>
+
+            <!-- Price Filter -->
+            <div class="filter-group">
+              <h3><i data-lucide="wallet" class="i-sm"></i>Khoảng giá (tháng)</h3>
+              <div class="price-inputs">
+                <div class="field">
+                  <label for="filter-min-price" class="sr-only">Giá tối thiểu</label>
+                  <input class="input input-sm" type="number" id="filter-min-price" name="minPrice" placeholder="Từ (đ)" step="100000" min="0">
+                </div>
+                <span class="t-muted">—</span>
+                <div class="field">
+                  <label for="filter-max-price" class="sr-only">Giá tối đa</label>
+                  <input class="input input-sm" type="number" id="filter-max-price" name="maxPrice" placeholder="Đến (đ)" step="100000" min="0">
+                </div>
+              </div>
+              <div class="row-wrap mt-2">
+                <button type="button" class="chip chip-sm" data-quick-price="0-1500000">&lt; 1.5 tr</button>
+                <button type="button" class="chip chip-sm" data-quick-price="1500000-3000000">1.5 - 3 tr</button>
+                <button type="button" class="chip chip-sm" data-quick-price="3000000-5000000">3 - 5 tr</button>
+              </div>
+            </div>
+
+            <!-- Location / Ward -->
+            <div class="filter-group">
+              <label class="label" for="filter-area"><i data-lucide="map-pin" class="i-sm"></i>Khu vực (Phường)</label>
+              <select class="select input-sm" id="filter-area" name="ward">
+                <option value="">Tất cả khu vực</option>
+              </select>
+            </div>
+
+            <!-- School & Distance -->
+            <div class="filter-group">
+              <label class="label" for="filter-school"><i data-lucide="graduation-cap" class="i-sm"></i>Gần trường đại học</label>
+              <select class="select input-sm" id="filter-school" name="school">
+                <option value="">Tất cả trường</option>
+              </select>
+              <div class="mt-2">
+                <label class="label" for="filter-distance">Bán kính tối đa</label>
+                <select class="select input-sm" id="filter-distance" name="distance">
+                  <option value="">Bất kỳ khoảng cách nào</option>
+                  <option value="1">Trong vòng 1 km</option>
+                  <option value="2">Trong vòng 2 km</option>
+                  <option value="3">Trong vòng 3 km</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Room Type -->
+            <div class="filter-group">
+              <h3><i data-lucide="door-open" class="i-sm"></i>Loại phòng</h3>
+              <div class="stack-sm" id="filter-types-container"></div>
+            </div>
+
+            <!-- Area (m2) -->
+            <div class="filter-group">
+              <label class="label" for="filter-min-area"><i data-lucide="ruler" class="i-sm"></i>Diện tích tối thiểu</label>
+              <select class="select input-sm" id="filter-min-area" name="minArea">
+                <option value="">Bất kỳ diện tích</option>
+                <option value="15">Từ 15 m² trở lên</option>
+                <option value="20">Từ 20 m² trở lên</option>
+                <option value="25">Từ 25 m² trở lên</option>
+                <option value="30">Từ 30 m² trở lên</option>
+              </select>
+            </div>
+
+            <!-- Amenities -->
+            <div class="filter-group">
+              <h3><i data-lucide="sparkles" class="i-sm"></i>Tiện ích</h3>
+              <div class="stack-sm" id="filter-amenities-container"></div>
+            </div>
+
+            <!-- Submit button container -->
+            <div class="filter-actions mt-4 pt-4" style="border-top:1px solid var(--c-border);display:flex;flex-direction:column;gap:8px">
+              <button type="submit" class="btn btn-primary btn-block" id="btn-apply-filter">
+                <i data-lucide="filter"></i>Áp dụng bộ lọc
+              </button>
+              <button type="button" class="btn btn-secondary btn-block" id="reset-desktop-filters-bottom">
+                <i data-lucide="rotate-ccw"></i>Đặt lại bộ lọc
+              </button>
+            </div>
+          </form>
+        </aside>
+
+        <!-- Results Content Column -->
+        <section class="results-content grow" aria-label="Danh sách kết quả">
+          <div class="results-bar">
+            <div class="row">
+              <label class="t-sm t-muted" for="sort-select">Sắp xếp theo:</label>
+              <select class="select input-sm" id="sort-select" style="width:auto;min-width:180px">
+                <option value="relevant">Mức độ phù hợp</option>
+                <option value="price-asc">Giá: Thấp đến cao</option>
+                <option value="price-desc">Giá: Cao đến thấp</option>
+                <option value="area-desc">Diện tích: Lớn nhất</option>
+                <option value="distance-asc">Gần trường nhất</option>
+                <option value="newest">Mới đăng nhất</option>
+              </select>
+            </div>
+            <div class="t-sm t-muted" id="page-summary">Hiển thị 1 – 9 phòng</div>
+          </div>
+
+          <!-- Container for Grid / Split View -->
+          <div id="results-view-container">
+            <div class="results-grid" id="rooms-grid"></div>
+          </div>
+
+          <!-- Full Map Container (hidden by default) -->
+          <div id="full-map-wrap" style="display:none;margin-top:var(--s-4)">
+            <div id="full-interactive-map" class="map-full"></div>
+          </div>
+
+          <!-- Pagination -->
+          <nav class="pagination mt-8" id="results-pagination" aria-label="Phân trang"></nav>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Mobile Filter Drawer -->
+  <div class="drawer-backdrop" data-drawer-close></div>
+  <aside class="drawer drawer--left" id="filter-drawer" aria-label="Bộ lọc di động" aria-hidden="true">
+    <div class="drawer__header">
+      <h2><i data-lucide="sliders-horizontal" class="i-sm"></i>Bộ lọc tìm kiếm</h2>
+      <button class="btn btn-ghost btn-icon" data-drawer-close aria-label="Đóng"><i data-lucide="x"></i></button>
+    </div>
+    <div class="drawer__body" id="mobile-filter-body">
+      <!-- Cloned filter inputs dynamically -->
+    </div>
+    <div class="drawer__footer">
+      <button class="btn btn-secondary grow" id="mobile-reset-btn" type="button">Đặt lại</button>
+      <button class="btn btn-primary grow" data-drawer-close type="button">Áp dụng bộ lọc</button>
+    </div>
+  </aside>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/pages/rooms.js"></script>
+</body>
+</html>

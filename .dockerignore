@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/.git/
+**/.vs/
+**/.vscode/
+Khung_bao_cao/
+BlockChain_chu_ky_so/
+*.pdf
+*.pptx
+*.docx
+*.doc
+*.md
+.env

@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng điều khiển Sinh viên — Trọ Sinh Viên</title>
+  <meta name="description" content="Khu vực chuyên biệt dành cho sinh viên: điền thủ tục thuê phòng, hợp đồng điện tử, khai báo tạm trú và gửi phản ánh bất cập xóm trọ.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="student-dashboard">
+  <div class="app">
+    <!-- Student Sidebar -->
+    <aside class="sidebar" data-sidebar="student" data-active="dashboard"></aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="student" data-title="Bảng điều khiển Sinh viên"></header>
+
+      <main class="app-content" id="main">
+        <!-- App Head -->
+        <div class="app-head">
+          <div>
+            <span class="eyebrow" style="color:var(--c-secondary-700)">Không gian học viên thuê trọ</span>
+            <h1 id="student-welcome-title">Xin chào, Sinh viên!</h1>
+            <p id="student-welcome-sub">Quản lý thủ tục thuê phòng, hợp đồng điện tử và phản ánh xóm trọ trực tiếp trên hệ thống.</p>
+          </div>
+          <div class="row-wrap" style="gap:10px">
+            <button type="button" class="btn btn-accent" id="btn-head-direct-chat">
+              <i data-lucide="messages-square"></i>Nhắn tin Chủ trọ
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-head-new-report">
+              <i data-lucide="message-square-warning"></i>Phản ánh bất cập
+            </button>
+            <a href="rooms.html" class="btn btn-secondary">
+              <i data-lucide="search"></i>Tìm thêm phòng
+            </a>
+          </div>
+        </div>
+
+        <!-- Main Navigation Tabs -->
+        <div class="tabs mb-6" role="tablist" id="student-main-tabs">
+          <button type="button" class="is-active" data-student-tab="overview" aria-selected="true">
+            <i data-lucide="layout-dashboard" class="i-sm"></i>Tổng quan thuê trọ
+          </button>
+          <button type="button" data-student-tab="procedures" aria-selected="false">
+            <i data-lucide="file-check-2" class="i-sm"></i>Thủ tục nhận phòng &amp; Hợp đồng <span class="count" id="badge-tab-proc" style="display:none">0</span>
+          </button>
+          <button type="button" data-student-tab="reports" aria-selected="false">
+            <i data-lucide="messages-square" class="i-sm"></i>Phản ánh &amp; Nhắn tin Chủ trọ <span class="count" id="badge-tab-rep" style="display:none">0</span>
+          </button>
+          <button type="button" data-student-tab="inquiries" aria-selected="false">
+            <i data-lucide="calendar-check" class="i-sm"></i>Lịch hẹn xem phòng <span class="count" id="badge-tab-inq" style="display:none">0</span>
+          </button>
+        </div>
+
+        <!-- ==================== TAB 1: TỔNG QUAN ==================== -->
+        <div id="tab-pane-overview" class="student-pane">
+          <!-- Active Tenancy Card (Trọ bạn đang thuê) -->
+          <div id="active-tenancy-wrapper">
+            <div class="card p-6 mb-6 text-center state" style="background:var(--c-surface)">
+              <div class="state__icon"><i data-lucide="loader" class="i-spin"></i></div>
+              <h3>Đang tải dữ liệu thuê trọ...</h3>
+              <p class="t-muted">Hệ thống đang kiểm tra hồ sơ hợp đồng và thủ tục thuê phòng của bạn.</p>
+            </div>
+          </div>
+
+          <!-- Stat Cards -->
+          <div class="stats-grid mb-6">
+            <div class="card stat-card">
+              <div class="stat-card__top">
+                <span class="stat-card__label">Thủ tục thuê trọ</span>
+                <span class="icon-tile is-accent"><i data-lucide="file-check"></i></span>
+              </div>
+              <div class="stat-card__value" id="stat-proc-step" style="color:var(--c-accent-700)">0 / 3</div>
+              <div class="stat-card__foot">
+                <span class="t-muted" id="stat-proc-desc">Kiểm tra tiến độ</span>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-card__top">
+                <span class="stat-card__label">Phản ánh sự cố</span>
+                <span class="icon-tile is-sage"><i data-lucide="message-square-warning"></i></span>
+              </div>
+              <div class="stat-card__value" id="stat-rep-count" style="color:var(--c-secondary-700)">0 phiếu</div>
+              <div class="stat-card__foot">
+                <span class="t-muted" id="stat-rep-desc">0 phiếu đang xử lý</span>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-card__top">
+                <span class="stat-card__label">Lịch hẹn xem phòng</span>
+                <span class="icon-tile is-sage"><i data-lucide="calendar-check"></i></span>
+              </div>
+              <div class="stat-card__value" id="stat-app-count">0 lịch</div>
+              <div class="stat-card__foot">
+                <span class="t-muted" id="stat-app-desc">Xem chi tiết lịch hẹn</span>
+              </div>
+            </div>
+
+            <div class="card stat-card">
+              <div class="stat-card__top">
+                <span class="stat-card__label">Phòng đã lưu</span>
+                <span class="icon-tile is-wood"><i data-lucide="heart"></i></span>
+              </div>
+              <div class="stat-card__value" id="stat-fav-count">0</div>
+              <div class="stat-card__foot">
+                <a href="account-profile.html#saved" class="t-small">Xem danh sách →</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Two-column Dash Grid: Action items + Notifications -->
+          <div class="dash-grid mb-6">
+            <!-- Left: Action Items -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Việc cần làm ngay</h2>
+                  <p class="t-xs t-muted">Các đầu việc cần bạn xác nhận để hoàn tất hợp đồng và nhận quyền lợi</p>
+                </div>
+                <span class="badge badge-active">Hôm nay</span>
+              </div>
+              <div class="card-body">
+                <ul class="list-plain" id="student-todo-list">
+                  <li class="p-4 text-center t-muted"><i data-lucide="loader" class="i-sm i-spin mb-1"></i><br>Đang tải danh sách việc cần làm...</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Right: Landlord & House Notice Board -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 id="student-board-title">Bảng tin xóm trọ</h2>
+                  <p class="t-xs t-muted">Thông báo chung từ ban quản lý dãy trọ</p>
+                </div>
+                <div class="row" style="gap:8px;align-items:center">
+                  <a href="student-notices.html" class="btn btn-secondary btn-sm">Xem tất cả <i data-lucide="arrow-right"></i></a>
+                  <span class="icon-tile is-wood" style="width:32px;height:32px"><i data-lucide="bell" class="i-sm"></i></span>
+                </div>
+              </div>
+              <div class="card-body">
+                <ul class="timeline" id="student-board-list" style="gap:16px">
+                  <li class="p-4 text-center t-muted"><i data-lucide="loader" class="i-sm i-spin mb-1"></i><br>Đang tải thông báo xóm trọ...</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Saved Rooms Quick Access -->
+          <div class="card mb-6">
+            <div class="card-header">
+              <div>
+                <h2>Phòng trọ bạn đã lưu gần đây</h2>
+                <p class="t-xs t-muted">Danh sách các phòng đang theo dõi cân nhắc</p>
+              </div>
+              <a href="account-profile.html#saved" class="btn btn-secondary btn-sm">Xem tất cả phòng đã lưu <i data-lucide="arrow-right"></i></a>
+            </div>
+            <div class="card-body">
+              <div class="grid grid-3" id="student-saved-grid"></div>
+            </div>
+          </div>
+
+          <!-- Section: Recommendations -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Phòng trọ đang mở cho thuê</h2>
+                <p class="t-xs t-muted">Danh sách phòng thực tế đang hiển thị trên hệ thống</p>
+              </div>
+              <a href="rooms.html" class="btn btn-secondary btn-sm">Khám phá thêm <i data-lucide="arrow-right"></i></a>
+            </div>
+            <div class="card-body">
+              <div class="grid grid-3" id="student-recommended-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 2: THỦ TỤC THUÊ PHÒNG ==================== -->
+        <div id="tab-pane-procedures" class="student-pane" style="display:none">
+          <!-- Banner hướng dẫn hoặc chốt đặt phòng khi chưa có hợp đồng -->
+          <div id="procedures-banner"></div>
+
+          <!-- Quy trình 3 bước thực tế khi đã có hợp đồng thuê phòng -->
+          <div id="procedures-flow" style="display:none">
+            <!-- Banner trạng thái tổng thể sau khi tạo xong 3 bước / chờ chủ trọ ký xác nhận -->
+            <div id="procedures-completed-banner" class="mb-6" style="display:none"></div>
+
+            <div class="card p-6 mb-6">
+              <div class="row-between" style="flex-wrap:wrap;gap:12px">
+                <div>
+                  <span class="eyebrow" style="color:var(--c-secondary-700)">Thủ tục thuê trọ chuyên biệt</span>
+                  <h2 class="h2 mb-1" id="proc-page-title">Hồ sơ thuê phòng &amp; Hợp đồng điện tử</h2>
+                  <p class="t-muted mb-0">Điền và lưu lần lượt 3 biểu mẫu dưới đây. Sau khi hoàn tất, hồ sơ sẽ được lưu trữ và chuyển sang trạng thái chờ Chủ trọ ký xác nhận.</p>
+                </div>
+                <div class="row" style="gap:8px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-review-active-dossier">
+                    <i data-lucide="eye"></i>Xem lại trọn bộ hồ sơ
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-print-active-dossier">
+                    <i data-lucide="printer"></i>In hồ sơ (Trống chữ ký &amp; Ẩn ảnh)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stepper Navigation -->
+            <div class="stepper-nav">
+              <div class="stepper-nav__item is-active" id="stepper-item-ct01" data-stepper-target="step-registration">
+                <span class="stepper-nav__num" id="stepper-num-ct01">1</span>
+                <div>
+                  <span class="t-xs t-muted" style="display:block">Bước 1</span>
+                  <strong>Hồ sơ tạm trú &amp; CCCD</strong>
+                </div>
+              </div>
+              <div class="stepper-nav__item" id="stepper-item-contract" data-stepper-target="step-contract">
+                <span class="stepper-nav__num" id="stepper-num-contract">2</span>
+                <div>
+                  <span class="t-xs t-muted" style="display:block">Bước 2</span>
+                  <strong>Hợp đồng &amp; Nội quy</strong>
+                </div>
+              </div>
+              <div class="stepper-nav__item" id="stepper-item-handover" data-stepper-target="step-handover">
+                <span class="stepper-nav__num" id="stepper-num-handover">3</span>
+                <div>
+                  <span class="t-xs t-muted" style="display:block">Bước 3</span>
+                  <strong id="stepper-label-handover">Bàn giao &amp; Điện nước</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- PROCEDURE FORM 1: Hồ sơ tạm trú -->
+            <div class="card mb-6" id="step-registration">
+              <div class="card-header">
+                <div class="row" style="gap:10px">
+                  <span class="icon-tile is-sage"><i data-lucide="user-check"></i></span>
+                  <div>
+                    <h3 class="h3 mb-0">1. Thông tin người thuê &amp; Hồ sơ đăng ký tạm trú</h3>
+                    <p class="t-xs t-muted mb-0">Khai báo thông tin định danh để chủ trọ nộp Công an phường (Mẫu CT01)</p>
+                  </div>
+                </div>
+                <span class="badge badge-pending" id="badge-ct01-status"><i data-lucide="clock" class="i-sm"></i>Chờ hoàn tất khai báo</span>
+              </div>
+              <div class="card-body">
+                <form id="form-resident-profile" class="form-grid">
+                  <div class="field">
+                    <label class="label">Họ và tên người thuê <span class="req">*</span></label>
+                    <input class="input" type="text" id="reg-name" placeholder="Ví dụ: Nguyễn Văn A" required>
+                  </div>
+                  <div class="field">
+                    <label class="label">Số CCCD / Định danh (12 số) <span class="req">*</span></label>
+                    <input class="input" type="text" id="reg-cccd" placeholder="12 chữ số trên thẻ CCCD" required>
+                  </div>
+                  <div class="field">
+                    <label class="label">Ngày sinh</label>
+                    <input class="input" type="date" id="reg-dob">
+                  </div>
+                  <div class="field">
+                    <label class="label">Giới tính</label>
+                    <select class="select" id="reg-gender">
+                      <option value="Nam">Nam</option>
+                      <option value="Nữ">Nữ</option>
+                    </select>
+                  </div>
+                  <div class="field span-2">
+                    <label class="label">Hộ khẩu thường trú</label>
+                    <input class="input" type="text" id="reg-hokhau" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành">
+                  </div>
+                  <div class="field">
+                    <label class="label">Trường đại học / Cao đẳng</label>
+                    <input class="input" type="text" id="reg-school" placeholder="Ví dụ: Đại học Cần Thơ">
+                  </div>
+                  <div class="field">
+                    <label class="label">Lớp / Khoa</label>
+                    <input class="input" type="text" id="reg-class" placeholder="Ví dụ: ĐH CNTT K48 / Khoa CNTT">
+                  </div>
+                  <div class="field">
+                    <label class="label">Mã số sinh viên (MSSV)</label>
+                    <input class="input" type="text" id="reg-mssv" placeholder="Ví dụ: B2304892">
+                  </div>
+                  <div class="field">
+                    <label class="label">Người liên hệ khẩn cấp (Phụ huynh)</label>
+                    <input class="input" type="text" id="reg-parent-name" placeholder="Họ tên bố/mẹ/người giám hộ">
+                  </div>
+                  <div class="field">
+                    <label class="label">SĐT phụ huynh</label>
+                    <input class="input" type="tel" id="reg-parent-phone" placeholder="09xxxxxxxx">
+                  </div>
+
+                  <!-- CCCD & Student Card Photos Upload Grid -->
+                  <div class="field span-2">
+                    <label class="label">Ảnh giấy tờ tùy thân (Mặt trước CCCD, Mặt sau CCCD &amp; Thẻ sinh viên) <span class="req">*</span></label>
+                    <p class="t-xs t-muted mb-3">Tải lên ảnh chụp rõ nét để chủ trọ đối chiếu và nộp hồ sơ tạm trú cho Công an phường.</p>
+
+                    <div class="row-wrap" style="gap:16px">
+                      <!-- 1. Mặt trước CCCD -->
+                      <div class="card card-inset p-3" style="width:200px;text-align:center" id="card-cccd-front">
+                        <input type="file" id="inp-cccd-front" accept="image/*" style="display:none">
+                        <input type="hidden" id="url-cccd-front">
+                        <div id="preview-cccd-front" style="height:115px;background:var(--c-surface-variant);border:1px dashed var(--c-border);border-radius:4px;display:grid;place-items:center;overflow:hidden;position:relative">
+                          <div class="stack-xs text-center" style="gap:4px">
+                            <i data-lucide="id-card" style="width:32px;height:32px;color:var(--c-primary);margin:0 auto"></i>
+                            <span class="t-xs">CCCD Mặt trước</span>
+                          </div>
+                        </div>
+                        <div class="row-between mt-2" style="align-items:center">
+                          <span class="badge badge-neutral" id="badge-cccd-front" style="font-size:10px">Chưa có ảnh</span>
+                          <button type="button" class="btn btn-secondary btn-sm" id="btn-pick-cccd-front" style="padding:4px 8px;font-size:11px">
+                            <i data-lucide="upload" class="i-sm"></i>Tải ảnh
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- 2. Mặt sau CCCD -->
+                      <div class="card card-inset p-3" style="width:200px;text-align:center" id="card-cccd-back">
+                        <input type="file" id="inp-cccd-back" accept="image/*" style="display:none">
+                        <input type="hidden" id="url-cccd-back">
+                        <div id="preview-cccd-back" style="height:115px;background:var(--c-surface-variant);border:1px dashed var(--c-border);border-radius:4px;display:grid;place-items:center;overflow:hidden;position:relative">
+                          <div class="stack-xs text-center" style="gap:4px">
+                            <i data-lucide="id-card" style="width:32px;height:32px;color:var(--c-primary);margin:0 auto"></i>
+                            <span class="t-xs">CCCD Mặt sau</span>
+                          </div>
+                        </div>
+                        <div class="row-between mt-2" style="align-items:center">
+                          <span class="badge badge-neutral" id="badge-cccd-back" style="font-size:10px">Chưa có ảnh</span>
+                          <button type="button" class="btn btn-secondary btn-sm" id="btn-pick-cccd-back" style="padding:4px 8px;font-size:11px">
+                            <i data-lucide="upload" class="i-sm"></i>Tải ảnh
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- 3. Thẻ Sinh viên -->
+                      <div class="card card-inset p-3" style="width:200px;text-align:center" id="card-student-card">
+                        <input type="file" id="inp-student-card" accept="image/*" style="display:none">
+                        <input type="hidden" id="url-student-card">
+                        <div id="preview-student-card" style="height:115px;background:var(--c-surface-variant);border:1px dashed var(--c-border);border-radius:4px;display:grid;place-items:center;overflow:hidden;position:relative">
+                          <div class="stack-xs text-center" style="gap:4px">
+                            <i data-lucide="graduation-cap" style="width:32px;height:32px;color:var(--c-secondary);margin:0 auto"></i>
+                            <span class="t-xs">Thẻ Sinh viên</span>
+                          </div>
+                        </div>
+                        <div class="row-between mt-2" style="align-items:center">
+                          <span class="badge badge-neutral" id="badge-student-card" style="font-size:10px">Chưa có ảnh</span>
+                          <button type="button" class="btn btn-secondary btn-sm" id="btn-pick-student-card" style="padding:4px 8px;font-size:11px">
+                            <i data-lucide="upload" class="i-sm"></i>Tải ảnh
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="span-2 row-between pt-2" style="flex-wrap:wrap;gap:10px">
+                    <button type="submit" class="btn btn-primary btn-sm" id="btn-save-resident-profile">
+                      <i data-lucide="save"></i>Lưu thông tin hồ sơ CT01 (Bước 1)
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-export-ct01">
+                      <i data-lucide="printer"></i>In tờ khai CT01 ra giấy
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- PROCEDURE FORM 2: Hợp đồng thuê điện tử -->
+            <div class="card mb-6" id="step-contract">
+              <div class="card-header">
+                <div class="row" style="gap:10px">
+                  <span class="icon-tile is-accent"><i data-lucide="file-text"></i></span>
+                  <div>
+                    <h3 class="h3 mb-0">2. Hợp đồng thuê trọ điện tử &amp; Cam kết nội quy</h3>
+                    <p class="t-xs t-muted mb-0">Hợp đồng điện tử có giá trị cam kết giữa sinh viên và chủ trọ</p>
+                  </div>
+                </div>
+                <span class="badge badge-pending" id="badge-contract-status"><i data-lucide="clock" class="i-sm"></i>Chờ sinh viên ký xác nhận</span>
+              </div>
+              <div class="card-body">
+                <!-- Banner bảo chứng Blockchain nếu hợp đồng đã được niêm phong -->
+                <div id="student-blockchain-cert-banner" style="display:none"></div>
+                <!-- Nội dung hợp đồng được render hoàn toàn bằng JS theo dữ liệu phòng thực tế -->
+                <div class="p-6 text-center t-muted">
+                  <i data-lucide="loader" class="i-sm i-spin mb-1"></i><br>Đang nạp dữ liệu hợp đồng điện tử...
+                </div>
+              </div>
+            </div>
+
+            <!-- PROCEDURE FORM 3: Biên bản bàn giao phòng -->
+            <div class="card mb-6" id="step-handover">
+              <div class="card-header">
+                <div class="row" style="gap:10px">
+                  <span class="icon-tile is-accent"><i data-lucide="clipboard-check"></i></span>
+                  <div>
+                    <h3 class="h3 mb-0">3. Biên bản bàn giao phòng &amp; Chỉ số điện nước ban đầu</h3>
+                    <p class="t-xs t-muted mb-0">Chốt chỉ số công tơ và kiểm tra trang thiết bị lúc dọn vào để bảo toàn tiền cọc khi trả phòng</p>
+                  </div>
+                </div>
+                <span class="badge badge-pending" id="badge-handover-state"><i data-lucide="clock" class="i-sm"></i>Chờ bạn xác nhận</span>
+              </div>
+              <div class="card-body">
+                <div class="alert alert-warning mb-4">
+                  <i data-lucide="shield-alert"></i>
+                  <div>
+                    <div class="alert-title">Lưu ý quan trọng cho sinh viên:</div>
+                    <p>Hãy cùng chủ trọ kiểm tra kỹ chỉ số công tơ điện, đồng hồ nước và chụp lại hiện trạng thực tế khi nhận chìa khóa. Đây là căn cứ pháp lý quan trọng nhất bảo vệ bạn không bị trừ tiền cọc vô lý sau này.</p>
+                  </div>
+                </div>
+
+                <form id="form-handover-verify">
+                  <div class="form-grid mb-4">
+                    <div class="field">
+                      <label class="label">Chỉ số công tơ điện ban đầu (kWh) <span class="req">*</span></label>
+                      <div class="input-group">
+                        <i data-lucide="zap"></i>
+                        <input class="input" type="number" id="input-elec" value="0" min="0" required>
+                      </div>
+                      <span class="hint" id="hint-elec">Chỉ số hiển thị trên mặt công tơ điện</span>
+                    </div>
+                    <div class="field">
+                      <label class="label">Chỉ số đồng hồ nước ban đầu (m³) <span class="req">*</span></label>
+                      <div class="input-group">
+                        <i data-lucide="droplet"></i>
+                        <input class="input" type="number" id="input-water" value="0" min="0" required>
+                      </div>
+                      <span class="hint" id="hint-water">Chỉ số hiển thị trên đồng hồ nước của phòng</span>
+                    </div>
+                  </div>
+
+                  <!-- Checklist động từ CSDL -->
+                  <div class="field mb-4">
+                    <label class="label" id="lbl-handover-checklist">Checklist bàn giao trang thiết bị phòng</label>
+                    <div class="grid grid-2" style="gap:8px" id="handover-checklist-grid">
+                      <!-- Injected dynamically via JS -->
+                    </div>
+                  </div>
+
+                  <!-- Evidence Photos -->
+                  <div class="field mb-4">
+                    <label class="label">Hình ảnh chụp hiện trạng ban đầu (Công tơ điện, nước và góc phòng)</label>
+                    <input type="file" id="inp-handover-photo" accept="image/*" multiple style="display:none">
+                    <div class="row-wrap" style="gap:12px;align-items:flex-start">
+                      <div id="handover-photos-preview" class="row-wrap" style="gap:12px"></div>
+                      <div class="dropzone p-3" style="width:160px;min-height:90px;padding:10px;text-align:center;cursor:pointer" id="dropzone-handover">
+                        <i data-lucide="camera" style="width:24px;height:24px;margin-bottom:4px"></i>
+                        <span class="t-xs t-strong" style="display:block">Chụp / Tải ảnh</span>
+                        <span class="t-xs t-muted">JPG, PNG</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="field mb-5">
+                    <label class="label">Ghi chú bổ sung hiện trạng (nếu có)</label>
+                    <textarea class="textarea" rows="2" id="handover-notes" placeholder="Ghi nhận hiện trạng thiết bị hoặc thỏa thuận riêng cùng chủ trọ khi nhận phòng..."></textarea>
+                  </div>
+
+                  <div class="row-wrap" style="gap:12px;align-items:center">
+                    <button type="button" class="btn btn-accent btn-lg" id="btn-confirm-handover">
+                      <i data-lucide="check-circle-2"></i>Lưu toàn bộ hồ sơ &amp; Gửi chủ trọ ký xác nhận
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-md" id="btn-print-handover-doc">
+                      <i data-lucide="printer"></i>In biên bản bàn giao
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- KHO LƯU TRỮ & XEM LẠI HỢP ĐỒNG CỦA NGƯỜI THUÊ -->
+          <section class="card mt-6" id="student-contracts-archive">
+            <div class="card-header">
+              <div>
+                <h3 class="h3 mb-0"><i data-lucide="archive" class="i-sm" style="margin-right:6px"></i>Kho lưu trữ Hợp đồng &amp; Biên bản thuê phòng</h3>
+                <p class="t-xs t-muted mb-0">Nơi lưu trữ toàn bộ hợp đồng đang chờ ký, đang hiệu lực và đã thanh lý để xem lại hoặc in ra giấy bất cứ lúc nào</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="table table-stack">
+                <thead>
+                  <tr>
+                    <th>Mã hợp đồng</th>
+                    <th>Phòng thuê &amp; Địa chỉ</th>
+                    <th>Chủ trọ</th>
+                    <th>Thời hạn &amp; Giá thuê</th>
+                    <th>Trạng thái hồ sơ</th>
+                    <th style="text-align:right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="student-contracts-archive-body">
+                  <tr>
+                    <td colspan="6" class="p-6 text-center t-muted">Chưa có hồ sơ hợp đồng nào được lưu trữ.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- ==================== TAB 3: PHẢN ÁNH & NHẮN TIN TRỰC TIẾP VỚI CHỦ TRỌ ==================== -->
+        <div id="tab-pane-reports" class="student-pane" style="display:none">
+          <div class="card p-5 mb-4">
+            <div class="row-between" style="flex-wrap:wrap;gap:14px">
+              <div>
+                <span class="eyebrow" style="color:var(--c-accent-700)">Kết nối trực tiếp 2 chiều</span>
+                <h2 class="h2 mb-1">Phản ánh bất cập &amp; Nhắn tin trực tiếp với Chủ trọ</h2>
+                <p class="t-small t-muted mb-0">Sau khi gửi phản ánh sự cố, hệ thống tự động mở cửa sổ nhắn tin trực tiếp với Chủ trọ (hoặc Ban Quản trị) để trao đổi, gửi ảnh và theo dõi khắc phục theo thời gian thực.</p>
+              </div>
+              <div class="row-wrap" style="gap:10px">
+                <button type="button" class="btn btn-secondary" id="btn-direct-chat-landlord">
+                  <i data-lucide="message-circle"></i>Nhắn tin trực tiếp Chủ trọ
+                </button>
+                <button type="button" class="btn btn-primary" id="btn-create-report">
+                  <i data-lucide="plus-circle"></i>Tạo phản ánh sự cố mới
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tsv-messenger" id="sv-messenger-box">
+            <!-- Left Sidebar: Conversation / Ticket List -->
+            <div class="tsv-chat-sidebar">
+              <div class="tsv-chat-sidebar__head stack-xs">
+                <div class="row-between">
+                  <strong class="t-small"><i data-lucide="inbox" class="i-sm" style="margin-right:4px"></i>Cuộc trò chuyện &amp; Phản ánh</strong>
+                  <span class="t-xs t-muted" id="sv-chat-live-indicator">● Tự động cập nhật</span>
+                </div>
+                <div class="segmented" id="report-filter-tabs" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr)">
+                  <button type="button" class="is-active" data-filter="all" style="justify-content:center;padding:0 6px;font-size:12px">Tất cả (<span id="count-rep-all">0</span>)</button>
+                  <button type="button" data-filter="processing" style="justify-content:center;padding:0 6px;font-size:12px">Đang mở (<span id="count-rep-proc">0</span>)</button>
+                  <button type="button" data-filter="resolved" style="justify-content:center;padding:0 6px;font-size:12px">Đã xong (<span id="count-rep-res">0</span>)</button>
+                </div>
+              </div>
+
+              <div class="tsv-chat-threads" id="reports-container">
+                <div class="p-6 text-center t-muted t-small">Đang tải cuộc trò chuyện...</div>
+              </div>
+            </div>
+
+            <!-- Right Main: Messenger Chat Stream -->
+            <div class="tsv-chat-main" id="sv-chat-main">
+              <div class="state" style="margin:auto">
+                <div class="state__icon"><i data-lucide="messages-square"></i></div>
+                <h3>Chọn một phản ánh để nhắn tin</h3>
+                <p class="t-muted">Chọn cuộc trò chuyện bên trái hoặc bấm <strong>"Tạo phản ánh sự cố mới"</strong> để bắt đầu nhắn tin trực tiếp với Chủ trọ.</p>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="inp-sv-chat-photo" accept="image/*" style="display:none">
+        </div>
+
+        <!-- ==================== TAB 4: LỊCH HẸN XEM PHÒNG ==================== -->
+        <div id="tab-pane-inquiries" class="student-pane" style="display:none">
+          <div class="card mb-6">
+            <div class="card-header">
+              <div>
+                <h2>Lịch hẹn xem phòng sắp tới</h2>
+                <p class="t-xs t-muted">Các yêu cầu liên hệ bạn đã gửi đến các chủ trọ kèm tình trạng phản hồi</p>
+              </div>
+              <span class="badge badge-active"><i data-lucide="bell" class="i-sm"></i>Cập nhật hôm nay</span>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Mã hẹn &amp; Phòng trọ</th>
+                    <th>Chủ nhà</th>
+                    <th>Số điện thoại</th>
+                    <th>Khung giờ hẹn</th>
+                    <th>Trạng thái hẹn</th>
+                    <th style="text-align:right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="student-appointments-body">
+                  <tr>
+                    <td colspan="6" class="p-6 text-center t-muted">
+                      <div class="state">
+                        <div class="state__icon"><i data-lucide="loader-2" class="spin"></i></div>
+                        <p>Đang tải danh sách lịch hẹn...</p>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GỬI PHẢN ÁNH BẤT CẬP MỚI ==================== -->
+  <dialog class="modal modal-lg" id="modal-report-dialog" aria-labelledby="modal-report-title">
+    <div class="modal__header">
+      <div>
+        <h2 class="modal__title" id="modal-report-title">Gửi phản ánh bất cập &amp; Khiếu nại</h2>
+        <p class="t-xs t-muted mb-0">Hệ thống sẽ chuyển tiếp ngay đến Chủ trọ hoặc Ban Quản trị</p>
+      </div>
+      <button class="btn btn-ghost btn-icon modal__close" id="btn-close-report-modal" aria-label="Đóng"><i data-lucide="x"></i></button>
+    </div>
+
+    <form id="form-new-report" class="modal__form">
+      <div class="modal__body stack" style="gap:16px">
+        <!-- Recipient Selector -->
+        <div class="field">
+          <label class="label">Nơi tiếp nhận phản ánh <span class="req">*</span></label>
+          <div class="grid grid-2" style="gap:10px">
+            <label class="card card-inset p-3" style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:0">
+              <input type="radio" name="report_to" value="landlord" checked>
+              <div>
+                <strong>Chủ trọ</strong> <span id="lbl-report-landlord-name" class="t-xs t-muted"></span>
+                <span class="t-xs t-muted" style="display:block">Sự cố phòng, hỏng hóc, vệ sinh</span>
+              </div>
+            </label>
+            <label class="card card-inset p-3" style="display:flex;align-items:center;gap:10px;cursor:pointer;margin:0">
+              <input type="radio" name="report_to" value="admin">
+              <div>
+                <strong style="color:var(--c-error)">Ban Quản trị (Admin)</strong>
+                <span class="t-xs t-muted" style="display:block">Chủ trọ vi phạm cọc, giá điện sai</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Category -->
+        <div class="field">
+          <label class="label" for="report-category">Phân loại vấn đề <span class="req">*</span></label>
+          <select class="select" id="report-category" required>
+            <option value="Cơ sở vật chất">Hư hỏng cơ sở vật chất (Điện, nước, điều hòa, máy giặt, thấm dột)</option>
+            <option value="An ninh trật tự">An ninh, trật tự &amp; Tiếng ồn xóm trọ</option>
+            <option value="Chi phí & Hợp đồng">Bất cập tiền điện nước / Phí phát sinh sai quy định</option>
+            <option value="Vệ sinh & Môi trường">Vệ sinh môi trường, rác thải &amp; côn trùng</option>
+            <option value="Khiếu nại vi phạm">Chủ trọ vi phạm hợp đồng / Tranh chấp tiền cọc</option>
+          </select>
+        </div>
+
+        <!-- Urgency -->
+        <div class="field">
+          <label class="label">Mức độ khẩn cấp <span class="req">*</span></label>
+          <div class="row-wrap" style="gap:8px">
+            <label class="chip" style="cursor:pointer">
+              <input type="radio" name="report_urgency" value="Bình thường (xử lý 48h)" checked style="margin-right:6px">
+              Bình thường (48h)
+            </label>
+            <label class="chip" style="cursor:pointer">
+              <input type="radio" name="report_urgency" value="Cần xử lý trong 24h" style="margin-right:6px">
+              Cần xử lý trong 24h
+            </label>
+            <label class="chip" style="cursor:pointer;color:var(--c-error)">
+              <input type="radio" name="report_urgency" value="Khẩn cấp an toàn" style="margin-right:6px">
+              Khẩn cấp an toàn
+            </label>
+          </div>
+        </div>
+
+        <!-- Title -->
+        <div class="field">
+          <label class="label" for="report-title">Tiêu đề phản ánh ngắn gọn <span class="req">*</span></label>
+          <input class="input" type="text" id="report-title" placeholder="VD: Bóng đèn ban công bị cháy chập, Nước máy bị đục..." required>
+        </div>
+
+        <!-- Detail -->
+        <div class="field">
+          <label class="label" for="report-content">Mô tả chi tiết sự việc <span class="req">*</span></label>
+          <textarea class="textarea" id="report-content" rows="3" placeholder="Ghi rõ vị trí xảy ra, thời điểm phát hiện và yêu cầu của bạn..." required></textarea>
+        </div>
+
+        <!-- Attachments -->
+        <div class="field">
+          <label class="label">Hình ảnh / Video minh chứng (nếu có)</label>
+          <input type="file" id="inp-report-photo" accept="image/*" style="display:none">
+          <div class="dropzone p-3" id="dropzone-new-report" style="cursor:pointer">
+            <i data-lucide="image-plus"></i>
+            <span class="t-small t-strong" id="lbl-report-photo">Nhấn để đính kèm hình ảnh hiện trường</span>
+            <span class="t-xs t-muted">Hỗ trợ JPG, PNG dưới 5MB</span>
+          </div>
+        </div>
+
+        <!-- Commitment -->
+        <label class="check">
+          <input type="checkbox" required checked>
+          <span class="t-xs">Tôi cam đoan thông tin phản ánh là trung thực, phản ánh đúng thực tế đang diễn ra tại khu trọ.</span>
+        </label>
+      </div>
+
+      <div class="modal__footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-report">Hủy bỏ</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-report">
+          <i data-lucide="send"></i>Gửi phản ánh ngay
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ==================== MODAL: YÊU CẦU TRẢ PHÒNG & THANH LÝ HỢP ĐỒNG ==================== -->
+  <dialog class="modal" id="modal-return-room-dialog" aria-labelledby="modal-return-title">
+    <div class="modal__header">
+      <span class="icon-tile is-accent"><i data-lucide="door-open"></i></span>
+      <div>
+        <h2 class="modal__title" id="modal-return-title">Yêu cầu trả phòng &amp; Chấm dứt hợp đồng</h2>
+        <p class="t-xs t-muted mb-0">Hệ thống sẽ gửi yêu cầu tới chủ trọ để tiến hành kiểm tra phòng và hoàn cọc</p>
+      </div>
+      <button class="btn btn-ghost btn-icon modal__close" id="btn-close-return-modal" aria-label="Đóng"><i data-lucide="x"></i></button>
+    </div>
+
+    <form id="form-return-room" class="modal__form">
+      <div class="modal__body stack" style="gap:16px">
+        <div class="field">
+          <label class="label" for="return-date">Ngày dự kiến bàn giao trả phòng <span class="req">*</span></label>
+          <input class="input" type="date" id="return-date" required>
+          <span class="hint">Nên báo trước cho chủ trọ ít nhất 15 – 30 ngày theo thỏa thuận trong hợp đồng.</span>
+        </div>
+
+        <div class="field">
+          <label class="label" for="return-reason">Lý do trả phòng <span class="req">*</span></label>
+          <select class="select" id="return-reason" required>
+            <option value="Kết thúc kỳ học / Tốt nghiệp ra trường">Kết thúc kỳ học / Tốt nghiệp ra trường</option>
+            <option value="Chuyển cơ sở / Đi thực tập xa">Chuyển cơ sở học / Đi thực tập xa</option>
+            <option value="Tìm được phòng trọ mới phù hợp hơn">Tìm được phòng trọ mới phù hợp hơn</option>
+            <option value="Về ở cùng gia đình / bạn bè">Về ở cùng gia đình / bạn bè</option>
+            <option value="Khác">Lý do khác</option>
+          </select>
+        </div>
+
+        <div class="card card-inset p-3 stack-sm">
+          <strong class="t-small"><i data-lucide="wallet" class="i-sm" style="margin-right:6px"></i>Thông tin tài khoản nhận lại tiền đặt cọc</strong>
+          <p class="t-xs t-muted mb-2">Chủ trọ sẽ chuyển khoản hoàn trả tiền cọc sau khi đối soát chỉ số điện nước cuối kỳ.</p>
+          <div class="grid grid-2" style="gap:10px">
+            <div class="field">
+              <label class="label" for="return-bank">Ngân hàng</label>
+              <input class="input" type="text" id="return-bank" placeholder="VD: Vietcombank, MB Bank...">
+            </div>
+            <div class="field">
+              <label class="label" for="return-stk">Số tài khoản</label>
+              <input class="input" type="text" id="return-stk" placeholder="VD: 1028394859">
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="return-acc-name">Tên chủ tài khoản</label>
+            <input class="input" type="text" id="return-acc-name" placeholder="NGUYEN VAN A">
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="return-note">Ghi chú bổ sung cho chủ trọ</label>
+          <textarea class="textarea" id="return-note" rows="2" placeholder="VD: Em xin phép dọn đồ vào buổi sáng ngày cuối tuần..."></textarea>
+        </div>
+
+        <div class="card p-3" style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px">
+          <div class="row" style="gap:10px;align-items:flex-start">
+            <i data-lucide="clock" style="color:#D97706;width:20px;height:20px;flex-shrink:0;margin-top:2px"></i>
+            <div style="font-size:12.5px;color:#92400E;line-height:1.45">
+              <strong>Lưu ý về tin nhắn:</strong> Trong 24h kể từ khi Chủ trọ đồng ý thanh lý, các tin nhắn liên hệ phản ánh đến chủ trọ sẽ còn giữ lại để đối soát. <strong>Sau 24h các tin nhắn của phòng này sẽ tự động xóa vĩnh viễn</strong> ở cả 2 phía để giải phóng bộ nhớ.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal__footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-return">Hủy bỏ</button>
+        <button type="submit" class="btn btn-primary" id="btn-submit-return">
+          <i data-lucide="send"></i>Gửi yêu cầu trả phòng
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ==================== MODAL: GỬI TIN NHẮN BỔ SUNG CHO CHỦ TRỌ ==================== -->
+  <dialog class="modal" id="modal-reply-dialog" aria-labelledby="modal-reply-title">
+    <div class="modal__header">
+      <div>
+        <h2 class="modal__title" id="modal-reply-title">Phản hồi phiếu phản ánh</h2>
+        <p class="t-xs t-muted mb-0" id="modal-reply-sub">Gửi lời nhắn trực tiếp tới Chủ trọ</p>
+      </div>
+      <button class="btn btn-ghost btn-icon modal__close" id="btn-close-reply-modal" aria-label="Đóng"><i data-lucide="x"></i></button>
+    </div>
+    <form id="form-reply-ticket" class="modal__form">
+      <input type="hidden" id="reply-ticket-id" value="">
+      <div class="modal__body stack" style="gap:14px">
+        <div class="field">
+          <label class="label" for="reply-ticket-msg">Nội dung phản hồi bổ sung <span class="req">*</span></label>
+          <textarea class="textarea" id="reply-ticket-msg" rows="3" placeholder="Nhập lời nhắn hoặc cập nhật thêm tình hình hiện tại cho chủ trọ..." required></textarea>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-reply-modal">Hủy bỏ</button>
+        <button type="submit" class="btn btn-primary"><i data-lucide="send"></i>Gửi phản hồi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ==================== MODAL: XEM LẠI & IN HỒ SƠ HỢP ĐỒNG ĐÃ LƯU ==================== -->
+  <dialog class="modal modal-xl" id="dialog-student-contract-view" aria-label="Xem lại hồ sơ hợp đồng và biên bản">
+    <div class="modal__header">
+      <span class="icon-tile is-accent"><i data-lucide="file-check-2"></i></span>
+      <div>
+        <h2 id="sv-view-contract-title">Chi tiết Hồ sơ Hợp đồng &amp; Biên bản</h2>
+        <p id="sv-view-contract-sub" class="t-xs t-muted mb-0">Mã hợp đồng: --</p>
+      </div>
+      <button class="btn btn-ghost btn-icon modal__close" data-modal-close aria-label="Đóng"><i data-lucide="x"></i></button>
+    </div>
+
+    <div class="modal__body" style="padding-right:12px" id="sv-view-contract-body">
+      <!-- Injected via JS -->
+    </div>
+
+    <div class="modal__footer row-between" style="flex-wrap:wrap;gap:10px">
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <select class="select input-sm" id="sel-student-print-mode" style="width:auto" aria-label="Chọn biểu mẫu cần in">
+          <option value="all" id="opt-sv-print-all">In trọn bộ hồ sơ (3 biểu mẫu)</option>
+          <option value="contract">Chỉ in Hợp đồng thuê trọ</option>
+          <option value="ct01">Chỉ in Tờ khai tạm trú CT01</option>
+          <option value="handover">Chỉ in Biên bản bàn giao</option>
+          <option value="liquidation" id="opt-sv-print-liquidation" hidden>Chỉ in Biên bản thanh lý trả phòng</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-student-modal-print">
+          <i data-lucide="printer"></i>In ra giấy (Trống chỗ ký &amp; Ẩn ảnh bảo mật)
+        </button>
+      </div>
+      <button type="button" class="btn btn-secondary" data-modal-close>Đóng</button>
+    </div>
+  </dialog>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/student-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trọ Sinh Viên — Tìm phòng trọ gần trường, rõ giá, rõ vị trí</title>
+  <meta name="description" content="Tìm kiếm, so sánh và liên hệ thuê phòng trọ gần trường đại học. Lọc theo giá, khu vực, tiện ích và khoảng cách đến trường, xem vị trí trên bản đồ.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="home">
+  <div data-site-header></div>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <div class="hero__grid">
+          <div>
+            <span class="eyebrow">Nền tảng tìm trọ cho sinh viên</span>
+            <h1 id="hero-title">Tìm phòng trọ gần trường, <em>rõ giá</em> – rõ chỗ.</h1>
+            <p class="t-lead" style="max-width:540px">Lọc theo mức giá, khu vực, tiện ích và khoảng cách đến trường. So sánh các lựa chọn và gửi yêu cầu liên hệ chủ trọ chỉ trong vài bước.</p>
+            <div class="hero__trust">
+              <span><i data-lucide="badge-dollar-sign"></i>Hiển thị đủ chi phí phát sinh</span>
+              <span><i data-lucide="map-pinned"></i>Xem vị trí trên bản đồ</span>
+              <span><i data-lucide="git-compare-arrows"></i>So sánh tới 4 phòng</span>
+            </div>
+          </div>
+
+          <div class="board" aria-hidden="true" id="hero-board">
+            <div class="board__inner" id="hero-board-inner">
+              <a class="polaroid pin" id="hero-card-1" href="rooms.html" style="left:24px;top:26px;rotate:-5deg" tabindex="-1">
+                <img src="assets/img/room-2.jpg" alt=""><strong>Chung cư mini · 3,2 tr</strong><span>An Khánh · 28 m²</span>
+              </a>
+              <a class="polaroid pin" id="hero-card-2" href="rooms.html" style="right:22px;top:58px;rotate:4deg" tabindex="-1">
+                <img src="assets/img/room-1.jpg" alt=""><strong>Phòng trọ · 1,8 tr</strong><span>Xuân Khánh · 20 m²</span>
+              </a>
+              <div class="sticky-note tape" style="left:140px;bottom:16px;rotate:-2deg">
+                <strong>Mẹo nhỏ</strong>Hỏi rõ giá điện, nước, phí dịch vụ trước khi đặt cọc nhé!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- THANH TÌM KIẾM -->
+        <form class="card search-panel" action="rooms.html" method="get" role="search" aria-label="Tìm phòng trọ">
+          <div class="field">
+            <label class="label" for="s-area">Khu vực</label>
+            <div class="input-group"><i data-lucide="map-pin"></i>
+              <select class="select" id="s-area" name="area"><option value="">Tất cả khu vực</option></select></div>
+          </div>
+          <div class="field">
+            <label class="label" for="s-school">Gần trường</label>
+            <div class="input-group"><i data-lucide="graduation-cap"></i>
+              <select class="select" id="s-school" name="school"><option value="">Bất kỳ trường nào</option></select></div>
+          </div>
+          <div class="field">
+            <label class="label" for="s-price">Mức giá / tháng</label>
+            <div class="input-group"><i data-lucide="wallet"></i>
+              <select class="select" id="s-price" name="price">
+                <option value="">Mọi mức giá</option>
+                <option value="0-1000000">Dưới 1 triệu</option>
+                <option value="1000000-2000000">1 – 2 triệu</option>
+                <option value="2000000-3000000">2 – 3 triệu</option>
+                <option value="3000000-5000000">3 – 5 triệu</option>
+                <option value="5000000-">Trên 5 triệu</option>
+              </select></div>
+          </div>
+          <div class="field">
+            <label class="label" for="s-type">Loại phòng</label>
+            <div class="input-group"><i data-lucide="door-open"></i>
+              <select class="select" id="s-type" name="type"><option value="">Tất cả loại</option></select></div>
+          </div>
+          <button class="btn btn-accent btn-lg" type="submit"><i data-lucide="search"></i>Tìm phòng</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- PHÒNG NỔI BẬT -->
+    <section class="section" aria-labelledby="featured-title">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">Được xem nhiều</span><h2 id="featured-title" class="mt-2">Phòng nổi bật</h2><p>Lựa chọn được quan tâm nhiều trong tuần.</p></div>
+          <a class="btn btn-secondary" href="rooms.html?sort=popular">Xem tất cả <i data-lucide="arrow-right"></i></a>
+        </div>
+        <div class="grid grid-4" id="featured"></div>
+      </div>
+    </section>
+
+    <!-- GẦN TRƯỜNG -->
+    <section class="section" style="background:linear-gradient(180deg,transparent,rgba(236,228,213,.6),transparent)" aria-labelledby="near-title">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">Đi học thuận tiện</span><h2 id="near-title" class="mt-2">Phòng gần trường học</h2><p>Chọn trường để xem các phòng trong bán kính gần nhất.</p></div>
+          <a class="btn btn-secondary" id="near-all" href="rooms.html?school=ctu">Xem tất cả <i data-lucide="arrow-right"></i></a>
+        </div>
+        <div class="segmented mb-6" role="tablist" aria-label="Chọn trường" id="school-tabs" style="max-width:100%;overflow-x:auto"></div>
+        <div class="grid grid-4" id="near" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- MỚI ĐĂNG -->
+    <section class="section" aria-labelledby="new-title">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">Vừa cập nhật</span><h2 id="new-title" class="mt-2">Phòng mới đăng</h2></div>
+          <a class="btn btn-secondary" href="rooms.html?sort=newest">Xem tất cả <i data-lucide="arrow-right"></i></a>
+        </div>
+        <div class="grid grid-4" id="newest"></div>
+      </div>
+    </section>
+
+    <!-- HƯỚNG DẪN -->
+    <section class="section" id="huong-dan" aria-labelledby="guide-title">
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow">Hướng dẫn</span><h2 id="guide-title" class="mt-2">Tìm phòng trong 3 bước</h2></div></div>
+        <div class="steps">
+          <div class="card step pin"><div class="step__num">01</div><h3>Lọc đúng nhu cầu</h3><p>Chọn khu vực, trường học, mức giá và tiện ích cần thiết. Bộ lọc đang dùng luôn hiển thị để bạn dễ điều chỉnh.</p></div>
+          <div class="card step pin"><div class="step__num">02</div><h3>So sánh minh bạch</h3><p>Đặt tối đa 4 phòng cạnh nhau: giá, diện tích, giá/m², chi phí phát sinh và khoảng cách đến trường.</p></div>
+          <div class="card step pin"><div class="step__num">03</div><h3>Liên hệ chủ trọ</h3><p>Gửi yêu cầu kèm thời gian mong muốn. Chủ trọ nhận và phản hồi qua điện thoại hoặc email của bạn.</p></div>
+        </div>
+        <div class="alert alert-warning mt-6"><i data-lucide="shield-alert"></i><div><div class="alert-title">Lưu ý an toàn</div><p>Luôn xem phòng trực tiếp và đọc kỹ điều kiện thuê trước khi đặt cọc. Nếu tin đăng có dấu hiệu sai lệch, hãy dùng chức năng “Báo cáo tin đăng”.</p></div></div>
+      </div>
+    </section>
+
+    <!-- GIỚI THIỆU / CTA CHỦ TRỌ -->
+    <section class="section-sm" aria-labelledby="about-title">
+      <div class="container">
+        <div class="cta-landlord">
+          <div>
+            <span class="eyebrow" style="color:#E3B49C">Dành cho chủ trọ</span>
+            <h2 id="about-title" class="mt-2">Đăng tin và quản lý phòng ở một nơi</h2>
+            <p>Trọ Sinh Viên giúp chủ trọ tiếp cận đúng sinh viên đang tìm phòng quanh trường, đồng thời quản lý tình trạng phòng, tin đăng và yêu cầu liên hệ gọn gàng.</p>
+            <ul>
+              <li><i data-lucide="circle-check"></i>Quản lý phòng trống / đã thuê tách biệt với tin đăng</li>
+              <li><i data-lucide="circle-check"></i>Nhận và theo dõi yêu cầu liên hệ theo trạng thái xử lý</li>
+              <li><i data-lucide="circle-check"></i>Xuất danh sách phòng và báo cáo thống kê bằng Excel</li>
+            </ul>
+            <div class="row-wrap"><a class="btn btn-accent btn-lg" href="register.html?role=landlord">Đăng ký chủ trọ</a><a class="btn btn-secondary btn-lg" href="landlord-dashboard.html" id="cta-landlord-btn">Xem bảng điều khiển mẫu</a></div>
+          </div>
+          <div class="mock" aria-hidden="true" id="cta-stats-box">
+            <div class="row-between mb-4"><strong>Tổng quan sàn trọ</strong><span class="badge badge-accent">Trực tiếp</span></div>
+            <div class="grid grid-2" style="gap:12px">
+              <div class="card card-flat stat-card"><span class="stat-card__label">Phòng còn trống</span><span class="stat-card__value" id="stat-empty-rooms">--</span></div>
+              <div class="card card-flat stat-card"><span class="stat-card__label">Tin đang hiển thị</span><span class="stat-card__value" id="stat-active-listings">--</span></div>
+            </div>
+            <div class="mt-4"><div class="hbar"><span class="t-xs">Tỷ lệ đã cho thuê</span><div class="progress"><span style="width:0%" id="stat-rented-bar"></span></div><span class="t-xs t-num" id="stat-rented-pct">--%</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-site-footer></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/index.js"></script>
+</body>
+</html>

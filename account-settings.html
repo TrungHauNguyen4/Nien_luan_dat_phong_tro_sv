@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cài đặt tài khoản — Trọ Sinh Viên</title>
+  <meta name="description" content="Tùy chỉnh thông báo, quyền riêng tư và các thiết lập tài khoản cá nhân.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="account-settings">
+  <div class="app">
+    <aside class="sidebar" data-sidebar="landlord" data-active="settings"></aside>
+
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="landlord" data-title="Cài đặt tài khoản"></header>
+
+      <main class="app-content" id="main">
+        <div class="app-head">
+          <div>
+            <span class="eyebrow">Tùy chỉnh</span>
+            <h1>Cài đặt hệ thống &amp; Quyền riêng tư</h1>
+            <p>Quản lý phương thức nhận thông báo và tùy chỉnh trải nghiệm sử dụng nền tảng.</p>
+          </div>
+        </div>
+
+        <div style="max-width:680px" class="stack">
+          <!-- Notification Settings -->
+          <div class="card card-body">
+            <h2 class="h3 mb-1"><i data-lucide="bell" class="i-sm" style="margin-right:6px"></i>Thông báo &amp; Tin nhắn</h2>
+            <p class="t-small t-muted mb-4">Chọn cách thức bạn muốn nhận cập nhật từ sinh viên và hệ thống</p>
+
+            <div class="stack-sm">
+              <label class="row-between py-2" style="cursor:pointer">
+                <div>
+                  <strong>Thông báo Email khi có yêu cầu liên hệ mới</strong>
+                  <p class="t-xs t-muted mb-0">Nhận thư điện tử ngay khi có bạn sinh viên gửi lời nhắn quan tâm phòng</p>
+                </div>
+                <div class="switch">
+                  <input type="checkbox" id="pref-email-notif" checked>
+                </div>
+              </label>
+
+              <hr>
+
+              <label class="row-between py-2" style="cursor:pointer">
+                <div>
+                  <strong>Tin nhắn SMS nhắc hạn tin đăng</strong>
+                  <p class="t-xs t-muted mb-0">Gửi tin nhắn trước 3 ngày khi tin đăng sắp hết hạn hiển thị</p>
+                </div>
+                <div class="switch">
+                  <input type="checkbox" id="pref-sms-notif" checked>
+                </div>
+              </label>
+
+              <hr>
+
+              <label class="row-between py-2" style="cursor:pointer">
+                <div>
+                  <strong>Thông báo đẩy trực tiếp trên trình duyệt</strong>
+                  <p class="t-xs t-muted mb-0">Hiển thị thông báo tức thời khi có cập nhật mới</p>
+                </div>
+                <div class="switch">
+                  <input type="checkbox" id="pref-push-notif" checked>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Preferences -->
+          <div class="card card-body">
+            <h2 class="h3 mb-1"><i data-lucide="sliders" class="i-sm" style="margin-right:6px"></i>Tùy chọn hiển thị mặc định</h2>
+            <p class="t-small t-muted mb-4">Tùy biến cách duyệt danh sách phòng khi tìm kiếm</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label class="label" for="pref-view">Chế độ xem mặc định</label>
+                <select class="select" id="pref-view">
+                  <option value="grid" selected>Dạng lưới thẻ phòng (Grid)</option>
+                  <option value="split">Chia đôi kèm bản đồ (Split)</option>
+                  <option value="map">Toàn màn hình bản đồ (Map)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label class="label" for="pref-lang">Ngôn ngữ giao diện</label>
+                <select class="select" id="pref-lang">
+                  <option value="vi" selected>Tiếng Việt (Mặc định)</option>
+                  <option value="en">English (US)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Danger Zone -->
+          <div class="card card-body" style="border-color:var(--c-error)">
+            <h2 class="h3 mb-1 t-error"><i data-lucide="alert-octagon" class="i-sm" style="margin-right:6px"></i>Vùng nguy hiểm</h2>
+            <p class="t-small t-muted mb-4">Các thao tác này không thể hoàn tác sau khi thực hiện.</p>
+
+            <div class="row-between">
+              <div>
+                <strong>Xóa tài khoản vĩnh viễn</strong>
+                <p class="t-xs t-muted mb-0">Gỡ bỏ toàn bộ danh sách phòng, tin đăng và lịch sử liên hệ khỏi máy chủ</p>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" id="btn-delete-account">
+                Xóa tài khoản
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/account-settings.js"></script>
+</body>
+</html>

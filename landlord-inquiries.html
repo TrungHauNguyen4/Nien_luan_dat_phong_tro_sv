@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yêu cầu liên hệ & Hẹn xem phòng — Chủ trọ — Trọ Sinh Viên</title>
+  <meta name="description" content="Quản lý và xử lý các yêu cầu liên hệ, lịch hẹn xem phòng từ sinh viên quan tâm.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="landlord-inquiries">
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" data-sidebar="landlord" data-active="inquiries"></aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="landlord" data-title="Yêu cầu liên hệ"></header>
+
+      <main class="app-content" id="main">
+        <div class="app-head">
+          <div>
+            <span class="eyebrow">Hộp thư khách thuê</span>
+            <h1>Yêu cầu liên hệ &amp; Lịch hẹn xem phòng</h1>
+            <p>Theo dõi tiến độ phản hồi và ghi chú thông tin các bạn sinh viên đã gửi lời nhắn quan tâm phòng.</p>
+          </div>
+          <div class="row">
+            <span class="badge badge-accent" id="head-new-inq-badge"><i data-lucide="sparkle"></i>0 yêu cầu mới cần xử lý</span>
+          </div>
+        </div>
+
+        <!-- Filter Tabs & Actions -->
+        <div class="row-between mb-4" style="flex-wrap:wrap;gap:12px;align-items:center">
+          <div class="tabs" role="tablist" id="inquiry-status-tabs" style="margin-bottom:0">
+            <button type="button" class="is-active" data-status="" aria-selected="true">
+              Tất cả <span class="count" id="count-all-inq">0</span>
+            </button>
+            <button type="button" data-status="new" aria-selected="false">
+              Mới nhận <span class="count" id="count-new-inq">0</span>
+            </button>
+            <button type="button" data-status="processing" aria-selected="false">
+              Đang xử lý <span class="count" id="count-proc-inq">0</span>
+            </button>
+            <button type="button" data-status="replied" aria-selected="false">
+              Đã xác nhận <span class="count" id="count-rep-inq">0</span>
+            </button>
+            <button type="button" data-status="closed" aria-selected="false">
+              Đã đóng <span class="count" id="count-cls-inq">0</span>
+            </button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-clean-closed" style="display:none;color:var(--c-error)">
+            <i data-lucide="trash-2"></i>Dọn dẹp cuộc hẹn đã đóng (<span id="clean-closed-count">0</span>)
+          </button>
+        </div>
+
+        <!-- Two Column Inbox Layout -->
+        <div class="card inbox" id="inbox-container">
+          <!-- Left List Pane -->
+          <div class="inbox__list" id="inbox-list" aria-label="Danh sách tin nhắn">
+            <!-- Items injected via JS -->
+          </div>
+
+          <!-- Right Reading Pane -->
+          <div class="inbox__detail" id="inbox-detail" aria-label="Chi tiết yêu cầu">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/landlord-inquiries.js"></script>
+</body>
+</html>

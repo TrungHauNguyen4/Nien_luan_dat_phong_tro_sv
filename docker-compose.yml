@@ -1,0 +1,50 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: trosinhvien-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:-TroSinhVien@2026!Strong}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$${MSSQL_SA_PASSWORD}\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: trosinhvien-api
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Production"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=TroSinhVienDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-TroSinhVien@2026!Strong};TrustServerCertificate=True;"
+      JwtSettings__SecretKey: "${JWT_SECRET_KEY:?Vui long dat JWT_SECRET_KEY trong bien moi truong}"
+      BlockchainSettings__MasterPrivateKey: "${BLOCKCHAIN_PRIVATE_KEY:-}"
+      AllowedOrigins__0: "http://localhost:3000"
+      AllowedOrigins__1: "http://127.0.0.1:3000"
+    ports:
+      - "5000:5000"
+    volumes:
+      - api_uploads:/app/wwwroot/uploads
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: trosinhvien-frontend
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  sqlserver_data:
+  api_uploads:

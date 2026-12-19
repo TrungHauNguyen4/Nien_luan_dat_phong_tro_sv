@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng điều khiển Quản trị viên — Trọ Sinh Viên</title>
+  <meta name="description" content="Khu vực quản trị hệ thống: thống kê người dùng, tin đăng, duyệt tin và giám sát hoạt động nền tảng.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="admin-dashboard">
+  <div class="app">
+    <!-- Admin Sidebar -->
+    <aside class="sidebar" data-sidebar="admin" data-active="dashboard"></aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="admin" data-title="Tổng quan quản trị"></header>
+
+      <main class="app-content" id="main">
+        <div class="app-head">
+          <div>
+            <span class="eyebrow" style="color:var(--c-accent-700)">Hệ thống quản trị TRỌ SINH VIÊN</span>
+            <h1>Bảng điều khiển trung tâm</h1>
+            <p>Giám sát toàn bộ hoạt động người dùng, chất lượng tin đăng và các báo cáo vi phạm cần xử lý.</p>
+          </div>
+          <div class="row-wrap">
+            <a href="admin-moderation.html" class="btn btn-accent" id="btn-quick-moderation">
+              <i data-lucide="shield-check"></i>Kiểm duyệt tin đăng
+            </a>
+            <a href="admin-data.html" class="btn btn-secondary">
+              <i data-lucide="database"></i>Dữ liệu hệ thống
+            </a>
+          </div>
+        </div>
+
+        <!-- System Stats Grid -->
+        <div class="stats-grid mb-6">
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Tổng người dùng</span>
+              <span class="icon-tile is-wood"><i data-lucide="users"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-users">--</div>
+            <div class="stat-card__foot" id="stat-users-sub"><span>Đang tải...</span></div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Chủ trọ đã đăng ký</span>
+              <span class="icon-tile is-sage"><i data-lucide="store"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-landlords">--</div>
+            <div class="stat-card__foot" id="stat-landlords-sub"><span>Xác minh hoạt động</span></div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Tổng số phòng</span>
+              <span class="icon-tile is-wood"><i data-lucide="door-open"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-rooms">--</div>
+            <div class="stat-card__foot"><span>Trên địa bàn TP. Cần Thơ</span></div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Tin đang hiển thị</span>
+              <span class="icon-tile is-success"><i data-lucide="radio"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-active" style="color:var(--c-success)">--</div>
+            <div class="stat-card__foot"><span>Hoạt động bình thường</span></div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Tin chờ kiểm duyệt</span>
+              <span class="icon-tile is-accent"><i data-lucide="clock"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-pending" style="color:var(--c-accent-700)">--</div>
+            <div class="stat-card__foot"><span class="trend-up"><i data-lucide="sparkle" class="i-sm"></i>Cần duyệt ngay</span></div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Báo cáo vi phạm</span>
+              <span class="icon-tile is-error"><i data-lucide="flag"></i></span>
+            </div>
+            <div class="stat-card__value" id="stat-reports" style="color:var(--c-error)">--</div>
+            <div class="stat-card__foot"><span class="t-error">Cần xử lý vi phạm</span></div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="dash-grid">
+          <!-- Growth Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>Tăng trưởng tin đăng &amp; Người dùng mới</h2>
+                <p class="t-xs t-muted" id="chart-sub">Thống kê 6 tháng gần nhất từ CSDL</p>
+              </div>
+              <div class="legend">
+                <span><i style="background:var(--c-primary)"></i>Người dùng mới</span>
+                <span><i style="background:var(--c-accent)"></i>Tin đăng mới</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="bar-chart-wrap">
+                <div class="bar-chart-grid">
+                  <span>30</span><span>20</span><span>10</span><span>5</span><span>0</span>
+                </div>
+                <div class="bar-chart" id="admin-chart-bars">
+                  <!-- Injected via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pending Moderation Quick Box -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Kiểm duyệt khẩn cấp</h2>
+              <span class="badge badge-pending" id="quick-pending-badge">0 tin chờ</span>
+            </div>
+            <div class="card-body stack-sm" id="quick-pending-list">
+              <!-- Injected via JS -->
+            </div>
+            <div class="card-footer">
+              <a href="admin-moderation.html" class="btn btn-secondary btn-sm btn-block">Vào trang kiểm duyệt đầy đủ</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reports Queue Preview -->
+        <div class="card mt-6">
+          <div class="card-header">
+            <div>
+              <h2>Báo cáo vi phạm từ người thuê</h2>
+              <p class="t-xs t-muted">Danh sách các tin đăng bị người dùng gắn cờ sai phạm</p>
+            </div>
+            <a href="admin-moderation.html?tab=reports" class="btn btn-secondary btn-sm">Xem tất cả báo cáo <i data-lucide="arrow-right"></i></a>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Mã báo cáo</th>
+                  <th>Phòng bị báo cáo</th>
+                  <th>Lý do vi phạm</th>
+                  <th>Người gửi</th>
+                  <th>Thời gian</th>
+                  <th style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="dash-reports-body">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/admin-dashboard.js"></script>
+</body>
+</html>

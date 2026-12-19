@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý người dùng — Quản trị viên — Trọ Sinh Viên</title>
+  <meta name="description" content="Quản lý tài khoản người dùng, phân quyền vai trò và trạng thái tài khoản trên hệ thống.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="admin-users">
+  <div class="app">
+    <!-- Admin Sidebar -->
+    <aside class="sidebar" data-sidebar="admin" data-active="users"></aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="admin" data-title="Quản lý người dùng"></header>
+
+      <main class="app-content" id="main">
+        <div class="app-head">
+          <div>
+            <span class="eyebrow" style="color:var(--c-accent-700)">Quản lý tài khoản</span>
+            <h1>Danh sách người dùng hệ thống</h1>
+            <p>Tra cứu thông tin, phân quyền vai trò và kiểm soát trạng thái hoạt động của thành viên.</p>
+          </div>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-primary" id="btn-create-user" data-modal-open="create-user-dialog">
+              <i data-lucide="user-plus"></i>Tạo tài khoản mới
+            </button>
+          </div>
+        </div>
+
+        <!-- Role Filter Tabs -->
+        <div class="tabs mb-4" role="tablist" id="user-role-tabs">
+          <button type="button" class="is-active" data-role-filter="" aria-selected="true">
+            Tất cả <span class="count" id="count-users-all">8</span>
+          </button>
+          <button type="button" data-role-filter="tenant" aria-selected="false">
+            Người thuê trọ <span class="count" id="count-users-tenant">4</span>
+          </button>
+          <button type="button" data-role-filter="landlord" aria-selected="false">
+            Chủ trọ <span class="count" id="count-users-landlord">3</span>
+          </button>
+          <button type="button" data-role-filter="admin" aria-selected="false">
+            Quản trị viên <span class="count" id="count-users-admin">1</span>
+          </button>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="card mb-6">
+          <div class="toolbar">
+            <div class="input-group">
+              <i data-lucide="search"></i>
+              <input class="input input-sm" type="search" id="user-search" placeholder="Tìm theo tên, email, mã người dùng...">
+            </div>
+
+            <select class="select input-sm" id="user-status-filter" style="width:auto">
+              <option value="">Tất cả trạng thái</option>
+              <option value="active">Đang hoạt động</option>
+              <option value="pending">Chờ xác minh</option>
+              <option value="locked">Bị khóa</option>
+            </select>
+
+            <div class="row grow" style="justify-content:flex-end">
+              <span class="t-xs t-muted" id="user-table-summary">Hiển thị 8 người dùng</span>
+            </div>
+          </div>
+
+          <!-- Users Table -->
+          <div class="table-wrap">
+            <table class="table table-stack" id="users-table">
+              <thead>
+                <tr>
+                  <th>Mã &amp; Người dùng</th>
+                  <th>Địa chỉ Email</th>
+                  <th>Vai trò</th>
+                  <th>Trạng thái</th>
+                  <th>Ngày tham gia</th>
+                  <th style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table Footer -->
+          <div class="table-footer">
+            <span class="t-xs t-muted">Khóa tài khoản sẽ ngăn người dùng đăng nhập và ẩn toàn bộ tin đăng của họ.</span>
+            <nav class="pagination" aria-label="Phân trang"></nav>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create User Modal Dialog -->
+  <dialog class="modal" id="create-user-dialog" aria-label="Tạo tài khoản người dùng">
+    <form method="dialog" id="create-user-form">
+      <div class="modal__header">
+        <span class="icon-tile is-wood"><i data-lucide="user-plus"></i></span>
+        <div>
+          <h2>Tạo tài khoản người dùng mới</h2>
+          <p>Thiết lập thông tin đăng nhập và phân quyền truy cập</p>
+        </div>
+        <button class="btn btn-ghost btn-icon modal__close" data-modal-close aria-label="Đóng"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal__body stack">
+        <div class="field">
+          <label class="label" for="new-user-name">Họ và tên <span class="req">*</span></label>
+          <input class="input" type="text" id="new-user-name" placeholder="Nguyễn Văn B" required>
+        </div>
+        <div class="field">
+          <label class="label" for="new-user-email">Email <span class="req">*</span></label>
+          <input class="input" type="email" id="new-user-email" placeholder="user@example.com" required>
+        </div>
+        <div class="field">
+          <label class="label" for="new-user-phone">Số điện thoại liên hệ</label>
+          <input class="input" type="tel" id="new-user-phone" placeholder="0901234567">
+        </div>
+        <div class="field">
+          <label class="label" for="new-user-role">Vai trò</label>
+          <select class="select" id="new-user-role">
+            <option value="tenant">Sinh viên / Người thuê trọ</option>
+            <option value="landlord">Chủ trọ</option>
+            <option value="admin">Quản trị viên hệ thống</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn-secondary" type="button" data-modal-close>Hủy</button>
+        <button class="btn btn-primary" type="submit">Tạo tài khoản</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit User Modal Dialog -->
+  <dialog class="modal" id="edit-user-dialog" aria-label="Chỉnh sửa tài khoản người dùng">
+    <form method="dialog" id="edit-user-form">
+      <input type="hidden" id="edit-user-id">
+      <div class="modal__header">
+        <span class="icon-tile is-wood"><i data-lucide="user-pen"></i></span>
+        <div>
+          <h2>Chỉnh sửa thông tin tài khoản</h2>
+          <p>Cập nhật hồ sơ, số điện thoại hoặc đổi vai trò thành viên</p>
+        </div>
+        <button class="btn btn-ghost btn-icon modal__close" data-modal-close aria-label="Đóng"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal__body stack">
+        <div class="field">
+          <label class="label" for="edit-user-name">Họ và tên <span class="req">*</span></label>
+          <input class="input" type="text" id="edit-user-name" required>
+        </div>
+        <div class="field">
+          <label class="label" for="edit-user-email">Email <span class="req">*</span></label>
+          <input class="input" type="email" id="edit-user-email" required>
+        </div>
+        <div class="field">
+          <label class="label" for="edit-user-phone">Số điện thoại liên hệ</label>
+          <input class="input" type="tel" id="edit-user-phone">
+        </div>
+        <div class="field">
+          <label class="label" for="edit-user-role">Vai trò tài khoản</label>
+          <select class="select" id="edit-user-role">
+            <option value="tenant">Sinh viên / Người thuê trọ</option>
+            <option value="landlord">Chủ trọ</option>
+            <option value="admin">Quản trị viên hệ thống</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="edit-user-password">Mật khẩu mới (để trống nếu không đổi)</label>
+          <input class="input" type="password" id="edit-user-password" placeholder="Nhập mật khẩu mới">
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn-secondary" type="button" data-modal-close>Hủy</button>
+        <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/admin-users.js"></script>
+</body>
+</html>

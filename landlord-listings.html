@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý tin đăng — Chủ trọ — Trọ Sinh Viên</title>
+  <meta name="description" content="Quản lý tin đăng cho thuê phòng: trạng thái duyệt, hạn đăng, lượt xem, gia hạn và ngừng đăng.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="landlord-listings">
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" data-sidebar="landlord" data-active="listings"></aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="landlord" data-title="Quản lý tin đăng"></header>
+
+      <main class="app-content" id="main">
+        <div class="app-head">
+          <div>
+            <span class="eyebrow">Quảng bá phòng trọ</span>
+            <h1>Quản lý tin đăng cho thuê</h1>
+            <p>Theo dõi thời hạn, hiệu quả lượt xem và trạng thái hiển thị công khai của các tin đăng.</p>
+          </div>
+          <div class="row-wrap">
+            <a href="landlord-room-form.html" class="btn btn-primary">
+              <i data-lucide="plus"></i>Đăng tin phòng mới
+            </a>
+          </div>
+        </div>
+
+        <!-- Note on separating Room Status vs Listing Status -->
+        <div class="alert alert-info mb-6">
+          <i data-lucide="info"></i>
+          <div>
+            <div class="alert-title">Quy tắc quản lý tin &amp; phòng</div>
+            <p><strong>Trạng thái phòng</strong> (trống hay đã có khách) tách biệt với <strong>Trạng thái tin đăng</strong> (đang công khai, chờ duyệt, hết hạn). Khi phòng đã cho thuê, bạn có thể tạm ẩn tin đăng để tránh nhận cuộc gọi làm phiền.</p>
+          </div>
+        </div>
+
+        <!-- Status Filter Tabs -->
+        <div class="tabs mb-4" role="tablist" id="listing-status-tabs">
+          <button type="button" class="is-active" data-status="" aria-selected="true">
+            Tất cả tin <span class="count" id="count-all-listings">0</span>
+          </button>
+          <button type="button" data-status="active" aria-selected="false">
+            Đang hiển thị <span class="count" id="count-active">0</span>
+          </button>
+          <button type="button" data-status="pending" aria-selected="false">
+            Chờ duyệt <span class="count" id="count-pending">0</span>
+          </button>
+          <button type="button" data-status="expired" aria-selected="false">
+            Hết hạn <span class="count" id="count-expired">0</span>
+          </button>
+          <button type="button" data-status="stopped" aria-selected="false">
+            Tạm ngừng <span class="count" id="count-stopped">0</span>
+          </button>
+          <button type="button" data-status="rejected" aria-selected="false">
+            Bị từ chối <span class="count" id="count-rejected">0</span>
+          </button>
+        </div>
+
+        <!-- Table Card -->
+        <div class="card">
+          <div class="toolbar">
+            <div class="input-group">
+              <i data-lucide="search"></i>
+              <input class="input input-sm" type="search" id="listing-search" placeholder="Tìm theo mã tin, tên phòng...">
+            </div>
+            <div class="row grow" style="justify-content:flex-end">
+              <span class="t-xs t-muted" id="listing-summary-text">Hiển thị 8 tin đăng</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table table-stack" id="listings-table">
+              <thead>
+                <tr>
+                  <th>Mã tin &amp; Tiêu đề</th>
+                  <th>Phòng liên kết</th>
+                  <th>Trạng thái duyệt</th>
+                  <th>Ngày đăng</th>
+                  <th>Thời hạn còn lại</th>
+                  <th>Lượt xem</th>
+                  <th style="text-align:right">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="listings-table-body">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Extend Listing Dialog -->
+  <dialog class="modal" id="extend-dialog" aria-label="Gia hạn tin đăng">
+    <form method="dialog" id="extend-form">
+      <div class="modal__header">
+        <span class="icon-tile is-accent"><i data-lucide="calendar-plus"></i></span>
+        <div>
+          <h2>Gia hạn thời gian đăng tin</h2>
+          <p id="extend-listing-title">Tin T1001</p>
+        </div>
+        <button class="btn btn-ghost btn-icon modal__close" data-modal-close aria-label="Đóng"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal__body stack">
+        <div class="field">
+          <label class="label" for="sel-extend-days">Thời gian gia hạn thêm <span class="req">*</span></label>
+          <select class="select" id="sel-extend-days">
+            <option value="30" selected>Gia hạn thêm 30 ngày (Khuyến nghị)</option>
+            <option value="60">Gia hạn thêm 60 ngày (2 tháng)</option>
+            <option value="90">Gia hạn thêm 90 ngày (1 quý)</option>
+          </select>
+        </div>
+        <div class="alert alert-success">
+          <i data-lucide="check-circle-2"></i>
+          <div>Dịch vụ gia hạn tin đăng hiện đang được <strong>miễn phí hoàn toàn</strong> cho chủ trọ khu vực trường học.</div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn-secondary" type="button" data-modal-close>Hủy</button>
+        <button class="btn btn-accent" type="submit">Xác nhận gia hạn</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/landlord-listings.js"></script>
+</body>
+</html>

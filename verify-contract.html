@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giám định &amp; Xác thực Hợp đồng Điện tử — Trọ Sinh Viên</title>
+  <meta name="description" content="Cổng tra cứu và xác thực tính toàn vẹn của Hợp đồng thuê phòng trọ được niêm phong bảo mật trên hệ thống Trọ Sinh Viên bằng tệp PDF hoặc mã bảo mật.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="verify-contract">
+  <!-- Header công khai -->
+  <header class="header" data-site-header></header>
+
+  <main class="page-wrap py-5" style="max-width:980px;margin:0 auto;padding:40px 16px">
+    <!-- Tiêu đề trang -->
+    <div class="text-center mb-5">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:#e0f2fe;color:#0284c7;padding:6px 16px;border-radius:20px;font-size:0.875rem;font-weight:700;margin-bottom:12px">
+        <i data-lucide="shield-check" class="i-sm"></i> Hệ thống Chứng thực số an toàn &amp; Bảo vệ văn bản
+      </div>
+      <h1 class="h2 mb-2">Cổng Tra Cứu &amp; Giám Định Hợp Đồng Điện Tử</h1>
+      <p class="t-muted" style="max-width:700px;margin:0 auto;line-height:1.6">
+        Đối soát trực tiếp tệp PDF hợp đồng hoặc mã bảo mật với hệ thống lưu trữ chứng thực để xác thực tính chính chủ, nguyên bản 100% và phát hiện bất kỳ sự can thiệp, sửa đổi trái phép nào.
+      </p>
+    </div>
+
+    <!-- Khối phương thức giám định: 2 Tabs -->
+    <div class="card p-0 mb-4" style="background:#fff;border-radius:14px;box-shadow:var(--sh-1);overflow:hidden">
+      <!-- Tab Headers -->
+      <div class="segmented" style="border-radius:0;border-bottom:1px solid var(--c-border);display:grid;grid-template-columns:1fr 1fr;background:#f8fafc;padding:6px 8px;gap:6px">
+        <button type="button" class="is-active" id="tab-btn-file" style="padding:10px;justify-content:center;font-weight:700;font-size:0.95rem">
+          <i data-lucide="file-check-2" class="i-sm" style="margin-right:6px"></i>1. Kéo thả Tệp PDF Hợp đồng (Khuyên dùng)
+        </button>
+        <button type="button" id="tab-btn-hash" style="padding:10px;justify-content:center;font-weight:700;font-size:0.95rem">
+          <i data-lucide="search" class="i-sm" style="margin-right:6px"></i>2. Tra cứu bằng Mã bảo mật tài liệu hoặc Mã hợp đồng
+        </button>
+      </div>
+
+      <div class="p-4">
+        <!-- PANE 1: Tải lên / Kéo thả tệp PDF -->
+        <div id="pane-verify-file" class="stack" style="gap:14px">
+          <p class="t-xs t-muted mb-0">
+            Dành cho sinh viên, phụ huynh hoặc cơ quan công an: Khi nhận được tệp PDF hợp đồng qua <strong>Zalo, Email, Google Drive</strong>, bạn có thể kéo thả trực tiếp tệp đó vào đây để kiểm tra ngay xem hợp đồng có bị ai sửa đổi giá thuê hay các điều khoản hay không.
+          </p>
+
+          <input type="file" id="inp-verify-pdf" accept=".pdf" style="display:none">
+          <div class="dropzone p-5 text-center" id="dropzone-verify-pdf" style="cursor:pointer;border:2px dashed #0284c7;background:#f0f9ff;border-radius:12px;transition:all var(--t-fast)">
+            <i data-lucide="upload-cloud" style="width:48px;height:48px;color:#0284c7;margin:0 auto 10px;display:block"></i>
+            <strong style="display:block;font-size:1.05rem;color:#0369a1" id="lbl-verify-file-title">Kéo &amp; thả tệp PDF hợp đồng vào đây, hoặc nhấn để chọn tệp</strong>
+            <span class="t-xs t-muted" id="lbl-verify-file-desc" style="display:block;margin-top:4px">Hỗ trợ tệp định dạng .PDF tối đa 20MB · Tự động kiểm tra và đối soát tính nguyên vẹn tức thì</span>
+          </div>
+        </div>
+
+        <!-- PANE 2: Tra cứu bằng Mã bảo mật / Mã hợp đồng -->
+        <div id="pane-verify-hash" class="stack" style="display:none;gap:12px">
+          <form id="verify-form" class="stack" style="gap:12px">
+            <label class="label" for="inp-hash" style="font-weight:700;font-size:0.95rem">
+              Nhập Mã bảo mật văn bản (Data Hash) hoặc Mã biên nhận lưu trữ:
+            </label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <input
+                type="text"
+                id="inp-hash"
+                class="input"
+                placeholder="Ví dụ: 0x3e7dbf52b23119900c53ec1ed25e3a2425ac61041c0edfcbfcebf4c6cfefebda"
+                style="flex:1;font-family:monospace;font-size:0.9rem"
+                required
+              />
+              <button type="submit" class="btn btn-primary" id="btn-submit-verify" style="background:#0284c7;border-color:#0284c7;min-width:140px">
+                <i data-lucide="search" class="i-sm"></i>
+                <span>Giám định ngay</span>
+              </button>
+            </div>
+            <div class="t-xs t-muted" style="display:flex;align-items:center;gap:6px">
+              <i data-lucide="qrcode" class="i-xs"></i>
+              <span>Mẹo: Bạn có thể quét mã QR in trên Hợp đồng bằng điện thoại để tự động điền mã xác thực.</span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trạng thái Loading -->
+    <div id="verify-loading" style="display:none;padding:50px 20px;text-align:center">
+      <i data-lucide="loader-2" class="spin" style="width:42px;height:42px;color:#0284c7;margin-bottom:12px"></i>
+      <h3 style="font-size:1.1rem;margin-bottom:4px">Đang đối soát tính nguyên vẹn của văn bản trên hệ thống...</h3>
+      <p class="t-muted" style="font-size:0.9rem">Hệ thống đang truy xuất dữ liệu lưu trữ để đối chiếu với tài liệu gốc.</p>
+    </div>
+
+    <!-- Kết quả Giám định -->
+    <div id="verify-result-container" style="display:none"></div>
+
+    <!-- Giới thiệu về Cơ chế Bảo vệ Hợp đồng Điện tử -->
+    <div class="card p-4 mt-5" style="background:#f8fafc;border:1px solid var(--c-border);border-radius:12px">
+      <h3 style="font-size:1rem;margin-bottom:12px;display:flex;align-items:center;gap:8px">
+        <i data-lucide="lock" class="i-sm" style="color:#0284c7"></i>
+        Cơ chế bảo vệ tính nguyên bản của Hợp đồng hoạt động thế nào?
+      </h3>
+      <div class="grid grid-3" style="gap:16px;font-size:0.875rem">
+        <div>
+          <strong>1. Cấp mã bảo mật độc nhất</strong>
+          <p class="t-muted mt-1">Toàn bộ nội dung tệp PDF hoặc dữ liệu hợp đồng được mã hóa thành một chuỗi mã bảo mật độc nhất đại diện cho văn bản.</p>
+        </div>
+        <div>
+          <strong>2. Niêm phong &amp; Lưu trữ số</strong>
+          <p class="t-muted mt-1">Ban Quản trị thẩm định và ghi nhận niêm phong vĩnh viễn trên hệ thống chứng thực điện tử của Trọ Sinh Viên.</p>
+        </div>
+        <div>
+          <strong>3. Phát hiện chỉnh sửa tức thì</strong>
+          <p class="t-muted mt-1">Chỉ cần 1 ký tự, 1 số tiền cọc hay 1 dấu chấm trong tệp PDF bị can thiệp thay đổi, hệ thống sẽ cảnh báo không trùng khớp ngay lập tức.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" data-site-footer></footer>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    (async function () {
+      const { $, $$, esc, fmtVND, fmtDateVN, refreshIcons, toast } = TSV;
+
+      const tabBtnFile = $("#tab-btn-file");
+      const tabBtnHash = $("#tab-btn-hash");
+      const paneFile = $("#pane-verify-file");
+      const paneHash = $("#pane-verify-hash");
+
+      const dropzone = $("#dropzone-verify-pdf");
+      const inpPdf = $("#inp-verify-pdf");
+      const lblFileTitle = $("#lbl-verify-file-title");
+      const lblFileDesc = $("#lbl-verify-file-desc");
+
+      const form = $("#verify-form");
+      const inpHash = $("#inp-hash");
+      const loading = $("#verify-loading");
+      const resultCont = $("#verify-result-container");
+      const btnSubmit = $("#btn-submit-verify");
+
+      // Switch tabs
+      tabBtnFile.onclick = () => {
+        tabBtnFile.classList.add("is-active");
+        tabBtnHash.classList.remove("is-active");
+        paneFile.style.display = "block";
+        paneHash.style.display = "none";
+      };
+
+      tabBtnHash.onclick = () => {
+        tabBtnHash.classList.add("is-active");
+        tabBtnFile.classList.remove("is-active");
+        paneHash.style.display = "block";
+        paneFile.style.display = "none";
+      };
+
+      // Đọc hash từ query string (?hash=0x...)
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryHash = urlParams.get("hash");
+      if (queryHash) {
+        tabBtnHash.click();
+        inpHash.value = queryHash.trim();
+        executeVerifyHash(queryHash.trim());
+      }
+
+      // Dropzone event listeners
+      dropzone.onclick = () => inpPdf.click();
+      inpPdf.onchange = (e) => {
+        if (e.target.files && e.target.files[0]) {
+          executeVerifyFile(e.target.files[0]);
+        }
+      };
+
+      dropzone.ondragover = (e) => {
+        e.preventDefault();
+        dropzone.style.background = "#e0f2fe";
+        dropzone.style.borderColor = "#0369a1";
+      };
+      dropzone.ondragleave = (e) => {
+        e.preventDefault();
+        dropzone.style.background = "#f0f9ff";
+        dropzone.style.borderColor = "#0284c7";
+      };
+      dropzone.ondrop = (e) => {
+        e.preventDefault();
+        dropzone.style.background = "#f0f9ff";
+        dropzone.style.borderColor = "#0284c7";
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          executeVerifyFile(e.dataTransfer.files[0]);
+        }
+      };
+
+      // Hash form submit
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const hash = inpHash.value.trim();
+        if (hash) executeVerifyHash(hash);
+      });
+
+      // 1. Giám định tệp PDF
+      async function executeVerifyFile(file) {
+        if (!file.name.toLowerCase().endsWith(".pdf")) {
+          toast({ type: "error", title: "Tệp không hợp lệ", msg: "Vui lòng chọn tệp có định dạng .PDF!" });
+          return;
+        }
+
+        lblFileTitle.textContent = `Đang phân tích: ${file.name}`;
+        lblFileDesc.textContent = `Dung lượng: ${(file.size / 1024).toFixed(1)} KB · Đang trích xuất mã băm mật mã...`;
+
+        loading.style.display = "block";
+        resultCont.style.display = "none";
+        resultCont.innerHTML = "";
+
+        try {
+          const res = await TSV_API.Blockchain.kiemTraFile(file);
+          loading.style.display = "none";
+          lblFileTitle.textContent = file.name;
+          lblFileDesc.textContent = `Dung lượng: ${(file.size / 1024).toFixed(1)} KB · Đã hoàn tất giám định On-Chain`;
+
+          const data = res?.duLieu || {};
+          renderResult(data, res?.fileHash || "Tệp PDF tải lên", file.name, file.size);
+        } catch (err) {
+          loading.style.display = "none";
+          lblFileTitle.textContent = file.name;
+          renderError(err.message || "Lỗi kết nối khi gửi tệp tới máy chủ giám định.", file.name);
+        }
+        refreshIcons();
+      }
+
+      // 2. Giám định theo chuỗi mã băm hoặc TxHash
+      async function executeVerifyHash(hash) {
+        loading.style.display = "block";
+        resultCont.style.display = "none";
+        resultCont.innerHTML = "";
+        btnSubmit.disabled = true;
+
+        try {
+          const res = await TSV_API.Blockchain.xacThucHash(hash);
+          loading.style.display = "none";
+          btnSubmit.disabled = false;
+
+          const data = res?.duLieu || {};
+          renderResult(data, hash);
+        } catch (err) {
+          loading.style.display = "none";
+          btnSubmit.disabled = false;
+          renderError(err.message || "Lỗi kết nối tới máy chủ tra cứu.", hash);
+        }
+        refreshIcons();
+      }
+
+      function renderResult(d, rawHash, originalFileName = null, fileSize = null) {
+        resultCont.style.display = "block";
+        const fmtD = (iso) => iso ? fmtDateVN(iso) : '--/--/----';
+
+        if (d.hopLe && d.tonTaiOnChain) {
+          // KẾT QUẢ HỢP LỆ (XANH LÁ)
+          const fileInfoBadge = originalFileName ? `
+            <div style="background:#e0f2fe;border:1px solid #bae6fd;padding:6px 12px;border-radius:8px;font-size:0.85rem;color:#0369a1;margin-bottom:10px">
+              <i data-lucide="file-check-2" class="i-xs"></i> Tệp kiểm tra: <strong>${esc(originalFileName)}</strong> ${fileSize ? `(${(fileSize / 1024).toFixed(1)} KB)` : ''}
+            </div>
+          ` : '';
+
+          resultCont.innerHTML = `
+            <div class="card p-4 mb-4" style="border:2px solid #16a34a;background:#f0fdf4;border-radius:12px">
+              <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap">
+                <span class="icon-tile" style="background:#dcfce7;color:#16a34a;width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <i data-lucide="shield-check" style="width:34px;height:34px"></i>
+                </span>
+                <div style="flex:1">
+                  <div style="display:inline-block;background:#dcfce7;color:#15803d;padding:4px 12px;border-radius:6px;font-size:0.8rem;font-weight:700;margin-bottom:6px">
+                    CHỨNG THỰC ĐIỆN TỬ THÀNH CÔNG
+                  </div>
+                  <h2 style="font-size:1.35rem;color:#14532d;margin:0 0 6px;font-weight:700">
+                    ${originalFileName ? 'Tệp PDF Nguyên bản &amp; Toàn vẹn 100%' : 'Hợp đồng Hợp lệ &amp; Toàn vẹn 100%'}
+                  </h2>
+                  <p style="color:#166534;margin:0;font-size:0.925rem;line-height:1.5">
+                    ${originalFileName
+                      ? `Tệp PDF <strong>${esc(originalFileName)}</strong> bạn vừa kiểm tra khớp hoàn toàn từng byte dữ liệu với bản ghi niêm phong bảo mật trên hệ thống. Tài liệu là chính chủ, không bị chỉnh sửa bất kỳ chữ số hay điều khoản nào.`
+                      : 'Mã số này đã được đối soát chính xác với bản ghi niêm phong trên hệ thống chứng thực. Tài liệu là chính chủ, nguyên bản và không có bất kỳ sự sửa đổi nào sau thời điểm niêm phong.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bảng thông số Chứng thực -->
+            <div class="card p-4 mb-4" style="border-radius:12px">
+              <h3 style="font-size:1rem;margin-bottom:14px;display:flex;align-items:center;gap:8px">
+                <i data-lucide="shield-check" class="i-sm" style="color:#0284c7"></i>
+                Thông số Chứng thực Điện tử
+              </h3>
+              <div class="grid grid-2" style="gap:14px;font-size:0.875rem">
+                <div>
+                  <span class="t-muted" style="display:block">Mã bảo mật văn bản (Data Hash):</span>
+                  <code style="word-break:break-all;font-size:0.85rem;font-weight:700;color:#0284c7">${esc(d.dataHash || rawHash)}</code>
+                </div>
+                <div>
+                  <span class="t-muted" style="display:block">Đơn vị thẩm định &amp; Chứng thực:</span>
+                  <strong style="color:var(--c-text)">Ban Quản trị Trọ Sinh Viên</strong>
+                </div>
+                <div>
+                  <span class="t-muted" style="display:block">Thời điểm chứng thực chính thức:</span>
+                  <strong>${fmtD(d.timestamp)}</strong>
+                </div>
+                <div>
+                  <span class="t-muted" style="display:block">Số thứ tự lưu trữ:</span>
+                  <strong>#${d.blockNumber || '--'}</strong>
+                </div>
+                <div style="grid-column:1/-1;padding-top:10px;border-top:1px dashed var(--c-border)">
+                  <span class="t-muted" style="display:block">Mã số biên nhận lưu trữ:</span>
+                  <div style="display:flex;align-items:center;gap:12px;margin-top:6px;flex-wrap:wrap">
+                    <code style="word-break:break-all;font-size:0.85rem;font-weight:700">${esc(d.transactionHash || '--')}</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bảng thông tin đối soát hợp đồng gốc -->
+            ${d.maHopDong ? `
+              <div class="card p-4" style="border-radius:12px;background:#f8fafc">
+                <div class="row-between mb-3" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                  <h3 style="font-size:1rem;margin:0;display:flex;align-items:center;gap:8px">
+                    <i data-lucide="file-text" class="i-sm" style="color:var(--c-accent-700)"></i>
+                    Hồ sơ Hợp đồng Đối soát (Trọ Sinh Viên)
+                  </h3>
+                  ${d.duongDanFilePdf ? `
+                    <a href="${d.duongDanFilePdf}" target="_blank" class="btn btn-secondary btn-sm" style="display:inline-flex;align-items:center;gap:6px">
+                      <i data-lucide="download" class="i-xs"></i>Tải bản PDF gốc từ hệ thống
+                    </a>
+                  ` : ''}
+                </div>
+                <div class="grid grid-2" style="gap:12px;font-size:0.9rem">
+                  <div>Mã hợp đồng: <strong style="color:var(--c-text)">${esc(d.maHopDong)}</strong></div>
+                  <div>Phòng trọ: <strong>${esc(d.tenPhong || '--')}</strong></div>
+                  <div>Chủ trọ (Bên cho thuê): <strong>${esc(d.tenChuTro || '--')}</strong> (${esc(d.soDienThoaiChuTro || '--')})</div>
+                  <div>Sinh viên (Bên thuê): <strong>${esc(d.tenSinhVien || '--')}</strong> (CCCD: ${esc(d.soCCCD || '--')})</div>
+                  <div>Giá thuê phòng: <strong style="color:#0284c7">${fmtVND(d.giaThueThang || 0)} / tháng</strong></div>
+                  <div>Tiền đặt cọc: <strong>${fmtVND(d.tienDatCoc || 0)}</strong></div>
+                  <div>Thời hạn hợp đồng: <strong>${fmtD(d.ngayBatDau)} → ${fmtD(d.ngayKetThuc)}</strong></div>
+                  <div>Ngày ký kết điện tử: <strong>${fmtD(d.ngayKy)}</strong></div>
+                </div>
+              </div>
+            ` : ''}
+          `;
+        } else {
+          // KẾT QUẢ KHÔNG HỢP LỆ / GIẢ MẠO (ĐỎ)
+          resultCont.innerHTML = `
+            <div class="card p-4 mb-4" style="border:2px solid #ef4444;background:#fef2f2;border-radius:12px">
+              <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap">
+                <span class="icon-tile is-error" style="background:#fee2e2;color:#dc2626;width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <i data-lucide="shield-alert" style="width:34px;height:34px"></i>
+                </span>
+                <div style="flex:1">
+                  <div style="display:inline-block;background:#fee2e2;color:#b91c1c;padding:4px 12px;border-radius:6px;font-size:0.8rem;font-weight:700;margin-bottom:6px">
+                    CẢNH BÁO GIÁM ĐỊNH THẤT BẠI
+                  </div>
+                  <h2 style="font-size:1.35rem;color:#7f1d1d;margin:0 0 6px;font-weight:700">
+                    ${originalFileName ? 'Tệp PDF ĐÃ BỊ CHỈNH SỬA hoặc Chưa từng được Niêm phong!' : 'Dữ liệu này CHƯA TỪNG được lưu trữ hoặc đã bị chỉnh sửa!'}
+                  </h2>
+                  <p style="color:#991b1b;margin:0;font-size:0.925rem;line-height:1.5">
+                    Hệ thống xác thực không tìm thấy bản ghi nào trùng khớp với mã bảo mật:
+                    <br/><code style="word-break:break-all;color:#7f1d1d;font-weight:700">${esc(rawHash)}</code>
+                  </p>
+                  <div style="margin-top:12px;padding:12px 14px;background:#fff;border-radius:8px;border:1px solid #fecaca;font-size:0.875rem;color:#7f1d1d;line-height:1.5">
+                    <strong>Khuyến cáo pháp lý:</strong> Tệp PDF bạn vừa kiểm tra có thể đã bị can thiệp sửa đổi nội dung (ví dụ: cố ý sửa giá thuê, tiền cọc, số điện thoại, số CCCD hoặc thời hạn) sau khi niêm phong. Bạn tuyệt đối không nên giao dịch hoặc chuyển tiền đặt cọc theo tệp này khi chưa được đối soát trực tiếp với chủ trọ chính chủ trên hệ thống.
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function renderError(msg, rawHash) {
+        resultCont.style.display = "block";
+        resultCont.innerHTML = `
+          <div class="card p-4 mb-4" style="border:1.5px solid #f97316;background:#fff7ed;border-radius:12px">
+            <h3 style="color:#c2410c;margin:0 0 6px;font-size:1.1rem;display:flex;align-items:center;gap:8px">
+              <i data-lucide="alert-triangle" class="i-sm"></i> Lỗi tra cứu hệ thống
+            </h3>
+            <p style="color:#9a3412;margin:0;font-size:0.9rem">${esc(msg)}</p>
+          </div>
+        `;
+      }
+    })();
+  </script>
+</body>
+</html>

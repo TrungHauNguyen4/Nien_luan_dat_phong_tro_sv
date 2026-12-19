@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký tài khoản — Trọ Sinh Viên</title>
+  <meta name="description"
+    content="Tạo tài khoản sinh viên tìm phòng hoặc chủ nhà trọ đăng tin cho thuê trên Trọ Sinh Viên.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+
+<body data-page="register">
+  <div class="auth">
+    <!-- Left Skeuomorphic Board -->
+    <div class="auth__board">
+      <div>
+        <a class="logo logo--light" href="index.html">
+          <img src="assets/img/logo.jpg" alt="Logo" style="height:38px;width:auto;object-fit:contain">
+          <span class="logo__text"><span class="logo__name">TRỌ SINH VIÊN</span><span class="logo__tag">Nền tảng tìm trọ
+              gần trường</span></span>
+        </a>
+      </div>
+
+      <div class="auth__notes">
+        <div class="note-paper pin" style="color:#000">
+          <h4 style="color:#000">Dành cho Sinh viên</h4>
+          <p class="t-small" style="color:#000">Lưu phòng yêu thích, so sánh đối chiếu giá và hẹn lịch xem phòng miễn
+            phí.</p>
+        </div>
+        <div class="note-paper pin" style="color:#000">
+          <h4 style="color:#000">Dành cho Chủ trọ</h4>
+          <p class="t-small" style="color:#000">Đăng tin nhanh chóng, quản lý danh sách phòng và tiếp cận đúng đối tượng
+            sinh viên.</p>
+        </div>
+      </div>
+
+      <div class="t-xs" style="opacity:.75">
+        © 2026 TRỌ SINH VIÊN
+      </div>
+    </div>
+
+    <!-- Right Register Form -->
+    <div class="auth__main">
+      <div class="card auth-card">
+        <div class="mb-4 text-center">
+          <h1>Đăng ký tài khoản</h1>
+          <p class="t-muted">Tham gia nền tảng tìm phòng và quản lý trọ sinh viên</p>
+        </div>
+
+        <form id="register-form" novalidate>
+          <!-- Role Picker -->
+          <div class="field mb-4">
+            <label class="label">Bạn tham gia với vai trò nào? <span class="req">*</span></label>
+            <div class="role-picker">
+              <div class="role-option">
+                <input type="radio" id="role-tenant" name="role" value="tenant" checked>
+                <label for="role-tenant">
+                  <strong><i data-lucide="graduation-cap"></i>Sinh viên / Người thuê</strong>
+                  <span>Tìm phòng, so sánh và đặt lịch xem</span>
+                </label>
+              </div>
+              <div class="role-option">
+                <input type="radio" id="role-landlord" name="role" value="landlord">
+                <label for="role-landlord">
+                  <strong><i data-lucide="store"></i>Chủ nhà trọ</strong>
+                  <span>Đăng tin cho thuê và quản lý phòng</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Name -->
+          <div class="field mb-4">
+            <label class="label" for="reg-name">Họ và tên của bạn <span class="req">*</span></label>
+            <div class="input-group">
+              <i data-lucide="user"></i>
+              <input class="input" type="text" id="reg-name" name="name" placeholder="Nguyễn Văn A"
+                data-validate="required|min:2" required>
+            </div>
+            <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập họ tên của bạn.</span>
+          </div>
+
+          <!-- Email -->
+          <div class="field mb-4">
+            <label class="label" for="reg-email">Địa chỉ Email <span class="req">*</span></label>
+            <div class="input-group">
+              <i data-lucide="mail"></i>
+              <input class="input" type="email" id="reg-email" name="email" placeholder="email@example.com"
+                data-validate="required|email" required>
+            </div>
+            <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập email hợp lệ.</span>
+          </div>
+
+          <!-- Phone -->
+          <div class="field mb-4">
+            <label class="label" for="reg-phone">Số điện thoại liên hệ <span class="req">*</span></label>
+            <div class="input-group">
+              <i data-lucide="phone"></i>
+              <input class="input" type="tel" id="reg-phone" name="phone" placeholder="0901 234 567"
+                data-validate="required|phone" required>
+            </div>
+            <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập số điện thoại hợp
+              lệ.</span>
+          </div>
+
+          <!-- Password & Strength Meter -->
+          <div class="field mb-4">
+            <label class="label" for="reg-pw">Mật khẩu bảo mật <span class="req">*</span></label>
+            <div class="input-group">
+              <i data-lucide="lock"></i>
+              <input class="input" type="password" id="reg-pw" name="password" placeholder="Tối thiểu 6 ký tự"
+                data-validate="required|min:6" required>
+            </div>
+            <!-- Visual Strength Meter -->
+            <div class="pw-meter" id="pw-meter" data-level="0">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="hint" id="pw-strength-text">Độ mạnh mật khẩu: Chưa nhập</span>
+            <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Mật khẩu phải từ 6 ký tự trở
+              lên.</span>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="field mb-4">
+            <label class="label" for="reg-pw-cfm">Xác nhận mật khẩu <span class="req">*</span></label>
+            <div class="input-group">
+              <i data-lucide="lock-keyhole"></i>
+              <input class="input" type="password" id="reg-pw-cfm" name="passwordConfirm"
+                placeholder="Nhập lại mật khẩu" data-validate="required|match:reg-pw" required>
+            </div>
+            <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Mật khẩu xác nhận không trùng
+              khớp.</span>
+          </div>
+
+          <!-- Agreement Checkbox -->
+          <div class="field mb-5">
+            <label class="check">
+              <input type="checkbox" id="chk-terms" name="terms" data-validate="required" required>
+              <span class="t-small">Tôi đã đọc và đồng ý với <a href="terms.html" target="_blank">Điều khoản sử dụng</a> và <a
+                  href="privacy.html" target="_blank">Chính sách bảo mật</a> của Trọ Sinh Viên.</span>
+            </label>
+            <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Bạn cần đồng ý với điều khoản để tiếp
+              tục.</span>
+          </div>
+
+          <button type="submit" id="btn-submit-reg" class="btn btn-primary btn-lg btn-block mb-4">
+            <i data-lucide="user-check"></i>Đăng ký tài khoản
+          </button>
+
+          <p class="t-small t-center mb-0">
+            Đã có tài khoản? <a href="login.html" class="t-strong">Đăng nhập tại đây</a>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/register.js"></script>
+</body>
+
+</html>

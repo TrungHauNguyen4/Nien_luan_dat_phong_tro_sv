@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiểm duyệt tin đăng & Báo cáo — Quản trị viên — Trọ Sinh Viên</title>
+  <meta name="description"
+    content="Kiểm duyệt tin đăng cho thuê phòng và xử lý các báo cáo vi phạm nội dung từ cộng đồng.">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+
+<body data-page="admin-moderation">
+  <div class="app">
+    <!-- Admin Sidebar -->
+    <aside class="sidebar" data-sidebar="admin" data-active="moderation"></aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="admin" data-title="Kiểm duyệt tin đăng"></header>
+
+      <main class="app-content" id="main">
+        <div class="app-head">
+          <div>
+            <span class="eyebrow" style="color:var(--c-accent-700)">Kiểm soát chất lượng</span>
+            <h1>Kiểm duyệt tin đăng &amp; Xử lý báo cáo</h1>
+            <p>Đảm bảo nội dung tin đăng minh bạch, hình ảnh trung thực và loại bỏ các tin có dấu hiệu gian lận.</p>
+          </div>
+        </div>
+
+        <!-- Mode Tabs: Tin chờ duyệt vs Tin bị báo cáo vs Hợp đồng Blockchain -->
+        <div class="tabs mb-4" role="tablist" id="mod-tabs">
+          <button type="button" class="is-active" data-mod-tab="pending" aria-selected="true">
+            <i data-lucide="clock" class="i-sm"></i>Tin chờ duyệt <span class="count" id="count-pending-mod">0</span>
+          </button>
+          <button type="button" data-mod-tab="reports" aria-selected="false">
+            <i data-lucide="flag" class="i-sm"></i>Tin bị báo cáo <span class="count" id="count-reports-mod">0</span>
+          </button>
+          <button type="button" data-mod-tab="contracts" aria-selected="false">
+            <i data-lucide="shield-check" class="i-sm"></i>Hợp đồng niêm phong Blockchain <span class="count"
+              id="count-contracts-mod">0</span>
+          </button>
+        </div>
+
+        <!-- View 1: Pending Moderation (2-column layout) -->
+        <div id="view-pending" class="mod-layout">
+          <!-- Left List of pending items -->
+          <div class="card p-0" style="overflow:hidden">
+            <div class="card-header">
+              <h3>Hàng đợi chờ duyệt</h3>
+              <span class="t-xs t-muted">Sắp xếp theo thứ tự gửi</span>
+            </div>
+            <div class="stack-sm p-3" id="pending-list" style="padding:12px">
+              <!-- Pending items injected via JS -->
+            </div>
+          </div>
+
+          <!-- Right Inspection & Actions Pane -->
+          <div class="card card-body" id="pending-inspect-pane">
+            <!-- Inspection content injected via JS -->
+          </div>
+        </div>
+
+        <!-- View 2: Reports Queue (Hidden by default unless selected or URL tab=reports) -->
+        <div id="view-reports" class="card" style="display:none">
+          <div class="card-header">
+            <div>
+              <h2>Danh sách tin đăng bị người dùng báo cáo vi phạm</h2>
+              <p class="t-xs t-muted">Xem xét phản ánh thực tế và xử lý gỡ tin nếu xác định có vi phạm quy định</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Mã &amp; Phòng</th>
+                  <th>Chủ trọ</th>
+                  <th>Nội dung vi phạm</th>
+                  <th>Số lượt phản ánh</th>
+                  <th>Gửi lúc</th>
+                  <th style="text-align:right">Thao tác xử lý</th>
+                </tr>
+              </thead>
+              <tbody id="reports-table-body">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- View 3: Blockchain Contracts Moderation & Tree Management -->
+        <div id="view-contracts" style="display:none">
+          <!-- Top Sub-Navigation Header -->
+          <div class="card p-3 mb-3" style="background:#fff;border-radius:12px">
+            <div class="row-between" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+              <div class="row" style="gap:10px;align-items:center">
+                <span class="icon-tile is-accent" style="width:36px;height:36px"><i data-lucide="shield-check"></i></span>
+                <div>
+                  <h3 style="margin:0;font-size:1.05rem;font-weight:700">Quản lý Hợp đồng &amp; Niêm phong Blockchain (Ethereum Sepolia)</h3>
+                  <span class="t-xs t-muted">Kiểm duyệt hồ sơ, ký số ECDSA On-Chain và quản lý phân cấp toàn hệ sinh thái</span>
+                </div>
+              </div>
+              <div class="segmented" id="seg-contracts-view" role="tablist">
+                <button type="button" class="is-active" data-bc-subview="queue">
+                  <i data-lucide="list-filter" class="i-xs"></i>Hàng đợi kiểm duyệt
+                </button>
+                <button type="button" data-bc-subview="tree">
+                  <i data-lucide="network" class="i-xs"></i>Sơ đồ cây theo Chủ trọ
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subview 1: Queue Mode (2-column layout) -->
+          <div id="subview-contracts-queue" class="mod-layout">
+            <!-- Left List of pending contracts -->
+            <div class="card p-0" style="overflow:hidden">
+              <div class="card-header row-between" style="padding:14px 16px;border-bottom:1px solid var(--c-border)">
+                <div>
+                  <h3 style="margin:0;font-size:1rem"><i data-lucide="shield-check" class="i-sm"
+                      style="color:var(--c-accent-700)"></i> Hợp đồng yêu cầu niêm phong</h3>
+                  <span class="t-xs t-muted">Thẩm định hồ sơ trước khi ký Blockchain</span>
+                </div>
+                <select class="select select-sm" id="sel-contracts-filter" style="width:auto">
+                  <option value="" selected>Toàn bộ hợp đồng</option>
+                  <option value="ChoDuyet">Chờ duyệt</option>
+                  <option value="DaDuyet">Đã duyệt (Chờ ký)</option>
+                  <option value="DaNiemPhong">Đã niêm phong Blockchain</option>
+                </select>
+              </div>
+              <div class="stack-sm p-3" id="contracts-list"
+                style="padding:12px;max-height:calc(100vh - 280px);overflow-y:auto">
+                <!-- Contracts injected via JS -->
+              </div>
+            </div>
+
+            <!-- Right Inspection & Actions Pane -->
+            <div class="card card-body" id="contracts-inspect-pane"
+              style="overflow-y:auto;max-height:calc(100vh - 220px)">
+              <!-- Contract inspection content injected via JS -->
+            </div>
+          </div>
+
+          <!-- Subview 2: Tree Mode (Hierarchical Tree View: Chủ trọ -> Sinh viên -> Hợp đồng) -->
+          <div id="subview-contracts-tree" style="display:none" class="stack" style="gap:16px">
+            <!-- Stats overview bar -->
+            <div class="grid grid-4" style="gap:12px;margin-bottom:12px">
+              <div class="card p-3" style="background:#fff">
+                <span class="t-xs t-muted" style="display:block">Chủ trọ có HĐ</span>
+                <strong class="h3" id="stat-tree-landlords" style="color:var(--c-text)">0</strong>
+              </div>
+              <div class="card p-3" style="background:#fff">
+                <span class="t-xs t-muted" style="display:block">Sinh viên đang thuê</span>
+                <strong class="h3" id="stat-tree-students" style="color:var(--c-primary)">0</strong>
+              </div>
+              <div class="card p-3" style="background:#fff">
+                <span class="t-xs t-muted" style="display:block">Tổng số hợp đồng</span>
+                <strong class="h3" id="stat-tree-contracts" style="color:var(--c-accent-700)">0</strong>
+              </div>
+              <div class="card p-3" style="background:#fff">
+                <span class="t-xs t-muted" style="display:block">Đã niêm phong Blockchain</span>
+                <strong class="h3" id="stat-tree-sealed" style="color:var(--c-success)">0</strong>
+              </div>
+            </div>
+
+            <!-- Toolbar & Search -->
+            <div class="card p-3" style="background:#fff;border-radius:10px">
+              <div class="row-between" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+                <div class="field mb-0" style="flex:1;max-width:460px;margin-bottom:0">
+                  <div class="input-icon" style="position:relative">
+                    <input type="text" class="input input-sm" id="inp-tree-search" placeholder="Tìm theo tên Chủ trọ, Sinh viên, Mã HĐ, TxHash..." style="padding-left:34px">
+                    <i data-lucide="search" class="i-xs" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--c-muted)"></i>
+                  </div>
+                </div>
+                <div class="row" style="gap:8px">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-tree-expand-all">
+                    <i data-lucide="maximize-2" class="i-xs"></i>Mở rộng tất cả
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-tree-collapse-all">
+                    <i data-lucide="minimize-2" class="i-xs"></i>Thu gọn tất cả
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-tree-refresh" title="Tải lại dữ liệu cây">
+                    <i data-lucide="rotate-cw" class="i-xs"></i>Làm mới
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tree Content Root -->
+            <div id="blockchain-tree-container" class="stack" style="gap:12px">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reject Reason Modal Dialog -->
+  <dialog class="modal" id="reject-dialog" aria-label="Từ chối duyệt tin">
+    <form method="dialog" id="reject-form">
+      <div class="modal__header">
+        <span class="icon-tile is-error"><i data-lucide="circle-x"></i></span>
+        <div>
+          <h2>Từ chối phê duyệt tin đăng</h2>
+          <p id="reject-listing-title">Tin T1003</p>
+        </div>
+        <button class="btn btn-ghost btn-icon modal__close" data-modal-close aria-label="Đóng"><i
+            data-lucide="x"></i></button>
+      </div>
+      <div class="modal__body stack">
+        <div class="field">
+          <label class="label" for="sel-reject-reason">Lý do chính <span class="req">*</span></label>
+          <select class="select" id="sel-reject-reason" required>
+            <option value="Ảnh không rõ ràng / mờ hoặc chứa logo thương hiệu khác">Ảnh phòng không rõ nét / có chèn logo
+              ngoài</option>
+            <option value="Giá thuê không khớp với thực tế hoặc thiếu minh bạch chi phí">Giá thuê không minh bạch chi
+              phí phát sinh</option>
+            <option value="Địa chỉ không tồn tại hoặc ghi sai khu vực phường xã">Địa chỉ hoặc vị trí định vị bản đồ
+              không chính xác</option>
+            <option value="Nội dung mô tả chứa từ ngữ không phù hợp">Nội dung mô tả vi phạm quy chuẩn cộng đồng</option>
+            <option value="other">Lý do khác (ghi cụ thể bên dưới)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="ta-reject-note">Ghi chú hướng dẫn sửa đổi <span class="req">*</span></label>
+          <textarea class="textarea" id="ta-reject-note" rows="3"
+            placeholder="Chủ trọ sẽ nhận được phản hồi này để sửa và gửi duyệt lại..."
+            required>Vui lòng bổ sung ảnh chụp rõ nét hơn về khu vực nhà vệ sinh riêng và đồng hồ điện.</textarea>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn-secondary" type="button" data-modal-close>Hủy</button>
+        <button class="btn btn-danger" type="submit">Xác nhận từ chối</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Hộp thoại xác nhận của trang: Niêm phong Blockchain (In-Page Modal, không dùng alert/confirm trình duyệt) -->
+  <dialog class="modal" id="blockchain-confirm-dialog" aria-label="Xác nhận niêm phong Blockchain">
+    <div class="modal__dialog"
+      style="max-width:580px;background:var(--c-surface,#fff);border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,0.2);overflow:hidden">
+      <!-- Modal Header -->
+      <div class="modal__header"
+        style="border-bottom:1px solid var(--c-border);padding:18px 22px;display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="icon-tile"
+            style="background:#e0f2fe;color:#0284c7;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center">
+            <i data-lucide="shield-check" style="width:24px;height:24px"></i>
+          </span>
+          <div>
+            <h2 style="font-size:1.15rem;margin:0;font-weight:700">Xác nhận Ký số &amp; Niêm phong Blockchain</h2>
+            <p style="font-size:0.85rem;color:var(--c-muted);margin:0">Mạng lưới Ethereum Sepolia Testnet</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-icon modal__close" data-modal-close aria-label="Đóng">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="modal__body stack" style="padding:22px;gap:16px">
+        <!-- Khung tóm tắt thông tin hợp đồng đối soát -->
+        <div
+          style="background:var(--c-bg-subtle,#f8fafc);border:1px solid var(--c-border);border-radius:10px;padding:14px">
+          <div
+            style="font-weight:700;font-size:0.9rem;margin-bottom:10px;color:var(--c-text);display:flex;align-items:center;gap:6px">
+            <i data-lucide="file-text" class="i-xs" style="color:var(--c-accent-700)"></i>Thông tin đối soát hợp đồng:
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:0.875rem">
+            <div>Mã hợp đồng: <strong id="bc-modal-code">--</strong></div>
+            <div>Mã phòng: <strong id="bc-modal-room">--</strong></div>
+            <div>Chủ trọ: <span id="bc-modal-landlord">--</span></div>
+            <div>Người thuê: <span id="bc-modal-tenant">--</span></div>
+            <div>Giá thuê: <strong id="bc-modal-rent" style="color:var(--c-accent-700)">--</strong></div>
+            <div>Tiền đặt cọc: <strong id="bc-modal-deposit">--</strong></div>
+            <div style="grid-column:1/-1;border-top:1px dashed var(--c-border);padding-top:6px;margin-top:2px">
+              Mã băm cryptographic (Keccak-256): <code id="bc-modal-hash" style="color:#0284c7;font-size:0.75rem;word-break:break-all">--</code>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cảnh báo an toàn Gas & Tính bất biến -->
+        <div
+          style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px;display:flex;gap:12px;font-size:0.875rem;color:#92400e">
+          <i data-lucide="alert-triangle" style="width:24px;height:24px;flex-shrink:0;margin-top:2px"></i>
+          <div>
+            <strong>Cảnh báo Phí Gas &amp; Tính bất biến vĩnh viễn:</strong>
+            <ul style="margin:6px 0 0 16px;padding:0;line-height:1.45">
+              <li>Thao tác này sử dụng <strong>Ví Master Admin</strong> và tiêu hao một khoản phí Gas thực tế trên mạng
+                Ethereum Sepolia.</li>
+              <li>Bản ghi băm mật mã <code>Keccak-256</code> sau khi được đưa vào Block sẽ <strong>tồn tại vĩnh viễn và
+                  không thể sửa đổi hay hoàn tác</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="modal__footer"
+        style="padding:16px 22px;background:var(--c-bg-subtle,#f8fafc);display:flex;justify-content:flex-end;gap:12px;border-top:1px solid var(--c-border)">
+        <button type="button" class="btn btn-outline" data-modal-close id="btn-cancel-seal">
+          Hủy bỏ
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-seal-action"
+          style="background:#0284c7;border-color:#0284c7;display:inline-flex;align-items:center;gap:8px">
+          <i data-lucide="key" class="i-sm"></i>
+          <span>Xác nhận Ký &amp; Niêm phong On-Chain</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/pages/admin-moderation.js"></script>
+</body>
+
+</html>

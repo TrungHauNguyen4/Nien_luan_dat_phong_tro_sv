@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Câu hỏi thường gặp (FAQ) — Trọ Sinh Viên</title>
+  <meta name="description" content="Giải đáp tất cả thắc mắc thường gặp của sinh viên và chủ trọ khi tìm kiếm, thuê phòng và quản lý trọ.">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <style>
+    details.faq-item {
+      border: 1px solid var(--c-border);
+      border-radius: var(--r-md);
+      padding: 16px 20px;
+      background: var(--c-surface);
+      transition: all 0.2s ease;
+    }
+    details.faq-item[open] {
+      background: var(--c-surface-sunken);
+      border-color: var(--c-primary-light);
+    }
+    details.faq-item summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--c-text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      list-style: none;
+      user-select: none;
+    }
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+    details.faq-item summary::after {
+      content: '+';
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--c-primary);
+      transition: transform 0.2s ease;
+      margin-left: 12px;
+      flex-shrink: 0;
+    }
+    details.faq-item[open] summary::after {
+      content: '−';
+    }
+    details.faq-item .faq-answer {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--c-border);
+      line-height: 1.75;
+      color: var(--c-text-muted);
+      font-size: 14.5px;
+    }
+    details.faq-item .faq-answer strong {
+      color: var(--c-text);
+    }
+  </style>
+</head>
+<body data-page="faq">
+  <div data-site-header></div>
+
+  <main id="main">
+    <!-- Header banner -->
+    <section class="section-sm" style="background:var(--c-surface-sunken);border-bottom:1px solid var(--c-border)">
+      <div class="container">
+        <ol class="breadcrumb mb-3">
+          <li><a href="index.html">Trang chủ</a></li>
+          <li><span>Trung tâm trợ giúp</span></li>
+          <li aria-current="page">Câu hỏi thường gặp</li>
+        </ol>
+        <span class="eyebrow">Hỗ trợ người dùng</span>
+        <h1 class="h2 mt-1 mb-2">Câu hỏi thường gặp (FAQ)</h1>
+        <p class="t-muted mb-0">Tổng hợp giải đáp các câu hỏi phổ biến nhất dành cho sinh viên tìm phòng và chủ nhà trọ</p>
+      </div>
+    </section>
+
+    <!-- Main Content Grid -->
+    <section class="section">
+      <div class="container">
+        <div class="grid" style="grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 32px; align-items: start">
+          
+          <!-- Sticky Sidebar Navigation -->
+          <aside class="card card-flat p-4" style="position:sticky;top:88px">
+            <h3 class="t-label mb-3" style="color:var(--c-text-muted);letter-spacing:0.05em">TRUNG TÂM TRỢ GIÚP</h3>
+            <nav class="stack" style="gap:4px">
+              <a class="btn btn-ghost btn-sm" style="justify-content:flex-start;width:100%" href="terms.html"><i data-lucide="file-text"></i>Điều khoản dịch vụ</a>
+              <a class="btn btn-ghost btn-sm" style="justify-content:flex-start;width:100%" href="privacy.html"><i data-lucide="shield-check"></i>Chính sách bảo mật</a>
+              <a class="btn btn-ghost btn-sm" style="justify-content:flex-start;width:100%" href="listing-rules.html"><i data-lucide="megaphone"></i>Quy định đăng tin</a>
+              <a class="btn btn-primary btn-sm" style="justify-content:flex-start;width:100%" href="faq.html"><i data-lucide="circle-help"></i>Câu hỏi thường gặp</a>
+              <a class="btn btn-ghost btn-sm" style="justify-content:flex-start;width:100%" href="report-guide.html"><i data-lucide="flag"></i>Báo cáo vi phạm</a>
+            </nav>
+            <hr class="my-4" style="border:none;border-top:1px solid var(--c-border)">
+            <div class="p-3" style="background:var(--c-accent-50);border-radius:var(--r-md);font-size:13px">
+              <strong>Chưa tìm thấy câu trả lời?</strong>
+              <p class="t-muted mt-1 mb-2" style="font-size:12px;line-height:1.4">Hãy liên hệ với chúng tôi để được trợ giúp trực tiếp.</p>
+              <a href="mailto:nguyentrunghau3754@gmail.com" class="btn btn-secondary btn-sm" style="width:100%"><i data-lucide="mail"></i>Gửi email hỗ trợ</a>
+            </div>
+          </aside>
+
+          <!-- Article Content -->
+          <div class="stack" style="gap:32px">
+            
+            <!-- Section 1: Dành cho Sinh viên -->
+            <div class="card p-6 stack" style="gap:16px">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge badge-primary"><i data-lucide="graduation-cap"></i> Sinh viên</span>
+                <h2 class="h3 mb-0">Dành cho Sinh viên tìm trọ</h2>
+              </div>
+
+              <details class="faq-item" open>
+                <summary>1. Tôi có phải trả bất kỳ khoản phí nào khi tìm phòng trên website không?</summary>
+                <div class="faq-answer">
+                  <strong>Hoàn toàn không.</strong> Nền tảng Trọ Sinh Viên là dự án phi lợi nhuận hướng tới cộng đồng sinh viên. Việc tìm kiếm, xem vị trí trên bản đồ, so sánh phòng, liên hệ chủ trọ và đặt lịch hẹn xem phòng là <strong>miễn phí 100%</strong>. Sinh viên tuyệt đối không phải nộp phí môi giới hay tiền dẫn xem phòng.
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>2. Làm thế nào để tìm phòng trọ gần trường đại học của tôi nhất?</summary>
+                <div class="faq-answer">
+                  Bạn có thể vào trang <strong>Tìm phòng</strong> hoặc <strong>Bản đồ</strong>, sử dụng bộ lọc:
+                  <ul class="mt-2" style="padding-left:20px">
+                    <li>Chọn <strong>Khu vực</strong> (Quận / Phường quanh trường).</li>
+                    <li>Lọc theo <strong>Khoảng giá</strong>, <strong>Diện tích</strong> và <strong>Loại phòng</strong> (Phòng trọ, Căn hộ mini, Ở ghép).</li>
+                    <li>Sử dụng trang <strong>Bản đồ</strong> để xem trực quan vị trí phòng trọ so với cổng trường đại học và các trạm xe buýt.</li>
+                  </ul>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>3. Tính năng Đặt lịch hẹn xem phòng hoạt động như thế nào?</summary>
+                <div class="faq-answer">
+                  Tại trang chi tiết phòng bất kỳ, bạn nhấn nút <strong>"Đặt lịch xem phòng"</strong>, sau đó chọn ngày, khung giờ bạn rảnh và nhập số điện thoại liên lạc. Hệ thống sẽ chuyển thông tin ngay lập tức đến chủ trọ để chủ trọ chuẩn bị và gọi điện xác nhận cuộc hẹn với bạn.
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>4. Quy trình 3 bước nhận phòng an toàn gồm những gì?</summary>
+                <div class="faq-answer">
+                  Để bảo vệ quyền lợi pháp lý tối đa cho sinh viên, hệ thống khuyến khích quy trình 3 bước:
+                  <ol class="mt-2" style="padding-left:20px">
+                    <li><strong>Khai tờ khai tạm trú CT01:</strong> Điền biểu mẫu thông tin cư trú chuẩn theo quy định của Bộ Công an.</li>
+                    <li><strong>Ký hợp đồng thuê điện tử:</strong> Kiểm tra kỹ đơn giá phòng, tiền đặt cọc, chu kỳ thanh toán và các điều khoản thanh lý.</li>
+                    <li><strong>Biên bản bàn giao chỉ số:</strong> Chụp ảnh và ghi lại số công tơ điện, đồng hồ nước và hiện trạng nội thất tại thời điểm bắt đầu dọn vào.</li>
+                  </ol>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>5. Tính năng So sánh phòng trọ được dùng như thế nào?</summary>
+                <div class="faq-answer">
+                  Khi duyệt danh sách phòng, bạn có thể nhấn biểu tượng <strong>So sánh</strong> trên thẻ phòng. Khi chọn từ 2 đến 4 phòng, bạn chuyển sang trang <strong>So sánh</strong> để nhìn đối chiếu bảng thông tin song song: Giá thuê, diện tích, giá điện/nước, danh mục tiện nghi (máy lạnh, máy giặt, gác lửng, giờ tự do) để đưa ra quyết định tối ưu nhất.
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>6. Tôi cần làm gì nếu phát hiện tin đăng báo giá ảo hoặc có dấu hiệu lừa cọc?</summary>
+                <div class="faq-answer">
+                  Bạn hãy nhấn ngay nút <strong>"Báo cáo tin đăng"</strong> (biểu tượng lá cờ) tại trang chi tiết của phòng đó, chọn lý do và đính kèm ghi chú. Đội ngũ kiểm duyệt sẽ lập tức kiểm tra và tạm khóa tin đăng trong 24 giờ. <strong>Lưu ý:</strong> Tuyệt đối không chuyển khoản đặt cọc khi chưa đến xem phòng trực tiếp!
+                </div>
+              </details>
+            </div>
+
+            <!-- Section 2: Dành cho Chủ trọ -->
+            <div class="card p-6 stack" style="gap:16px">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="badge badge-success"><i data-lucide="home"></i> Chủ trọ</span>
+                <h2 class="h3 mb-0">Dành cho Chủ nhà trọ</h2>
+              </div>
+
+              <details class="faq-item">
+                <summary>1. Đăng tin phòng trọ lên hệ thống có mất phí không?</summary>
+                <div class="faq-answer">
+                  <strong>Không mất phí.</strong> Chủ nhà trọ có thể đăng ký tài khoản chủ trọ và đăng tin cho thuê phòng hoàn toàn miễn phí, tiếp cận hàng ngàn sinh viên tại các trường Đại học, Cao đẳng quanh khu vực mỗi ngày.
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>2. Sự khác nhau giữa Quản lý phòng và Tin đăng hiển thị là gì?</summary>
+                <div class="faq-answer">
+                  Hệ thống thiết kế tách biệt chuyên biệt:
+                  <ul class="mt-2" style="padding-left:20px">
+                    <li><strong>Quản lý phòng:</strong> Lưu trữ toàn bộ danh sách phòng thực tế của khu trọ, quản lý hiện trạng (Đang cho thuê / Đang trống), hợp đồng và chỉ số điện nước.</li>
+                    <li><strong>Tin đăng hiển thị:</strong> Là bài viết công khai giới thiệu khu trọ ra ngoài trang chủ và trang tìm kiếm. Khi phòng đã được thuê hết, chủ nhà chỉ cần cập nhật trạng thái phòng mà không bị mất dữ liệu hay lịch sử đã cấu hình.</li>
+                  </ul>
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>3. Làm cách nào để quản lý các yêu cầu liên hệ / đặt lịch của sinh viên?</summary>
+                <div class="faq-answer">
+                  Trong Bảng điều khiển Quản lý chủ trọ, mục <strong>"Yêu cầu liên hệ"</strong> sẽ liệt kê toàn bộ danh sách sinh viên đã bấm gửi yêu cầu hoặc đặt lịch xem phòng. Chủ nhà có thể chuyển đổi trạng thái: <em>"Mới tiếp nhận" &rarr; "Đã liên hệ" &rarr; "Đã chốt thuê"</em> hoặc <em>"Hủy"</em> để tiện theo dõi không bị bỏ sót khách thuê.
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>4. Tính năng Xuất Excel danh sách phòng hoạt động như thế nào?</summary>
+                <div class="faq-answer">
+                  Tại trang quản lý phòng của chủ trọ, chỉ cần nhấn nút <strong>"Xuất Excel"</strong>, hệ thống sẽ tự động tổng hợp toàn bộ danh sách phòng, diện tích, giá thuê, tình trạng trống/đã thuê thành tệp bảng tính Excel (.xlsx) chuẩn chỉnh để chủ trọ lưu trữ hoặc báo cáo cơ quan quản lý khi cần.
+                </div>
+              </details>
+
+              <details class="faq-item">
+                <summary>5. Làm thế nào để tin đăng phòng của tôi được duyệt nhanh và lên top?</summary>
+                <div class="faq-answer">
+                  Hãy cung cấp thông tin minh bạch và đầy đủ:
+                  <ul class="mt-2" style="padding-left:20px">
+                    <li>Tải lên từ 3 - 6 hình ảnh phòng chụp rõ nét, có ánh sáng ban ngày.</li>
+                    <li>Kê khai chính xác đơn giá điện, nước, internet (tránh để mức thương lượng mập mờ).</li>
+                    <li>Điền đầy đủ tiện nghi thực tế có trong phòng. Tin đăng đầy đủ thông tin chuẩn sẽ được ưu tiên xuất hiện tại mục "Phòng nổi bật" ngoài trang chủ.</li>
+                  </ul>
+                </div>
+              </details>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div data-site-footer></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

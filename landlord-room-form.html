@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thêm & Chỉnh sửa phòng trọ — Trọ Sinh Viên</title>
+  <meta name="description" content="Biểu mẫu 7 nhóm chi tiết tạo mới hoặc cập nhật phòng trọ: thông tin, giá thuê, định vị bản đồ, tiện ích và hình ảnh.">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+<body data-page="landlord-room-form">
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" data-sidebar="landlord" data-active="room-form"></aside>
+
+    <!-- Main Content -->
+    <div class="app-main">
+      <header class="topbar" data-topbar data-role="landlord" data-title="Thêm / Chỉnh sửa phòng"></header>
+
+      <main class="app-content" id="main">
+        <div class="app-head">
+          <div>
+            <nav aria-label="Đường dẫn">
+              <ol class="breadcrumb">
+                <li><a href="landlord-dashboard.html">Chủ trọ</a></li>
+                <li><a href="landlord-rooms.html">Danh sách phòng</a></li>
+                <li aria-current="page" id="form-mode-title">Thêm phòng mới</li>
+              </ol>
+            </nav>
+            <h1 id="page-heading-form">Thêm phòng trọ mới vào hệ thống</h1>
+            <p>Vui lòng điền thông tin đầy đủ và chính xác vào 7 nhóm tiêu chuẩn bên dưới.</p>
+          </div>
+          <div class="row-wrap">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-top">
+              <i data-lucide="x"></i>Hủy bỏ
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-draft-top">
+              <i data-lucide="file-pen"></i>Lưu bản nháp
+            </button>
+            <button type="submit" form="room-form" class="btn btn-primary" id="btn-submit-top">
+              <i data-lucide="save"></i>Lưu phòng trọ
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Layout: Side Nav + Form Sections -->
+        <div class="form-layout mt-4">
+          <!-- Step / Section Indicator Sticky Nav -->
+          <nav class="card form-nav" aria-label="Các nhóm thông tin phòng">
+            <span class="t-label mb-2" style="display:block">7 Nhóm thông tin</span>
+            <div class="stack-sm" id="form-nav-links">
+              <a href="#sec-status" class="is-active" data-sec-target="sec-status"><span class="n">1</span> Trạng thái phòng</a>
+              <a href="#sec-basic" data-sec-target="sec-basic"><span class="n">2</span> Cơ bản</a>
+              <a href="#sec-price" data-sec-target="sec-price"><span class="n">3</span> Giá &amp; Diện tích</a>
+              <a href="#sec-location" data-sec-target="sec-location"><span class="n">4</span> Địa chỉ &amp; Bản đồ</a>
+              <a href="#sec-amenities" data-sec-target="sec-amenities"><span class="n">5</span> Tiện ích</a>
+              <a href="#sec-photos" data-sec-target="sec-photos"><span class="n">6</span> Album ảnh</a>
+              <a href="#sec-desc" data-sec-target="sec-desc"><span class="n">7</span> Mô tả &amp; Điều kiện</a>
+            </div>
+          </nav>
+
+          <!-- Form Body -->
+          <form id="room-form" novalidate>
+            <!-- Alert khi tin đăng bị từ chối -->
+            <div id="alert-room-rejected" class="card card-inset p-3 mb-4" style="display:none;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B">
+              <div style="display:flex;align-items:flex-start;gap:12px">
+                <i data-lucide="circle-alert" style="color:#DC2626;flex-shrink:0;width:24px;height:24px;margin-top:2px"></i>
+                <div style="flex:1">
+                  <strong style="color:#991B1B;display:block;font-size:15px">Tin đăng phòng này đang bị Quản trị viên từ chối</strong>
+                  <div class="mt-1" style="font-size:13px;line-height:1.5">
+                    <div><strong>Lý do từ chối:</strong> <span id="text-reject-reason">Không đạt tiêu chuẩn duyệt</span></div>
+                    <div id="wrap-reject-guide" class="mt-1" style="color:#7F1D1D"><strong>Hướng dẫn sửa đổi:</strong> <span id="text-reject-guide"></span></div>
+                  </div>
+                  <p class="t-xs mt-2 mb-0" style="color:#B91C1C">
+                    Vui lòng điều chỉnh lại thông tin bên dưới theo đúng hướng dẫn, sau đó bấm <strong>"Lưu thay đổi"</strong> để tự động gửi lại vào hàng đợi kiểm duyệt của Quản trị viên.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 1. TRẠNG THÁI PHÒNG & TIN ĐĂNG -->
+            <section class="card form-section" id="sec-status">
+              <div class="form-section__head">
+                <span class="icon-tile is-wood"><i data-lucide="toggle-left"></i></span>
+                <div>
+                  <h2>1. Trạng thái phòng &amp; Tin đăng</h2>
+                  <p>Thiết lập tình trạng thực tế của phòng và quản lý hiển thị tin ngoài trang chủ</p>
+                </div>
+              </div>
+
+              <div class="stack" style="gap:16px">
+                <div class="field">
+                  <label class="label">Tình trạng thực tế của phòng <span class="req">*</span></label>
+                  <div class="role-picker">
+                    <div class="role-option">
+                      <input type="radio" id="st-avail" name="status" value="available" checked>
+                      <label for="st-avail">
+                        <strong><i data-lucide="circle-check" class="t-success"></i>Còn trống</strong>
+                        <span>Sẵn sàng cho sinh viên thuê ngay (Cho phép sửa thông số)</span>
+                      </label>
+                    </div>
+                    <div class="role-option">
+                      <input type="radio" id="st-rented" name="status" value="rented">
+                      <label for="st-rented">
+                        <strong><i data-lucide="key-round" class="t-primary"></i>Đã cho thuê</strong>
+                        <span>Đang có khách ở (Tự động khóa sửa thông số phòng)</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Alert khi phòng đang có người thuê -->
+                <div id="alert-rented-locked" class="card card-inset p-3" style="display:none;background:var(--c-accent-50);border-color:var(--c-accent-200)">
+                  <div style="display:flex;align-items:flex-start;gap:10px">
+                    <i data-lucide="shield-alert" style="color:var(--c-accent-700);flex-shrink:0;margin-top:2px"></i>
+                    <div>
+                      <strong style="color:var(--c-accent-900);display:block;font-size:14px">Phòng hiện đang có người thuê</strong>
+                      <p class="t-xs t-muted mb-0" style="margin-top:2px">
+                        Toàn bộ thông số phòng bên dưới (Giá thuê, Diện tích, Bản đồ, Tiện ích, Mô tả...) đã được <strong>khóa tự động</strong> nhằm bảo toàn tính pháp lý của hợp đồng đang hiệu lực. Bạn có thể mở khóa điều chỉnh sau khi sinh viên hoàn tất thủ tục trả phòng.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Tùy chọn hiển thị tin đăng khi phòng Còn trống -->
+                <div id="wrapper-publish-options" class="card p-3" style="background:var(--c-surface-raised);border:1px solid var(--c-border)">
+                  <label class="label mb-2" style="font-weight:600">Chế độ hiển thị tin đăng công khai</label>
+                  <div class="stack-sm mb-3">
+                    <label class="radio-label" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                      <input type="radio" name="publishMode" id="pub-active" value="active" checked>
+                      <span><strong>Hiển thị tin công khai</strong> (Sinh viên tìm thấy ngoài trang chủ và có thể liên hệ thuê)</span>
+                    </label>
+                    <label class="radio-label" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+                      <input type="radio" name="publishMode" id="pub-paused" value="paused">
+                      <span><strong>Tạm ẩn tin công khai</strong> (Dành cho phòng còn trống nhưng đang cần sơn sửa, dọn dẹp, bảo dưỡng...)</span>
+                    </label>
+                  </div>
+
+                  <div class="field mb-1" id="wrap-duration-field">
+                    <label class="label" for="sel-listing-duration">Thời hạn hiển thị tin đăng</label>
+                    <div class="input-group">
+                      <i data-lucide="calendar-range"></i>
+                      <select class="select" id="sel-listing-duration" name="soNgayHienThi">
+                        <option value="30" selected>30 ngày (1 tháng - Tiêu chuẩn)</option>
+                        <option value="60">60 ngày (2 tháng)</option>
+                        <option value="90">90 ngày (1 quý / 3 tháng)</option>
+                        <option value="180">180 ngày (1 học kỳ / 6 tháng)</option>
+                      </select>
+                    </div>
+                    <span class="hint">Thời hạn hiển thị sẽ bắt đầu được tính kể từ thời điểm Quản trị viên phê duyệt tin đăng.</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. THÔNG TIN CƠ BẢN -->
+            <section class="card form-section" id="sec-basic">
+              <div class="form-section__head">
+                <span class="icon-tile is-wood"><i data-lucide="info"></i></span>
+                <div>
+                  <h2>2. Thông tin cơ bản</h2>
+                  <p>Mã định danh phòng và tiêu đề hiển thị cho người thuê</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <div class="row-between mb-1">
+                    <label class="label mb-0" for="inp-room-id">Mã phòng <span class="req">*</span></label>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-auto-code" title="Tự động lấy mã tiếp theo không trùng" style="padding:2px 8px;font-size:12px;color:var(--c-accent)">
+                      <i data-lucide="sparkles" class="i-sm"></i>Tự tạo mã
+                    </button>
+                  </div>
+                  <div class="input-group" style="position:relative">
+                    <i data-lucide="hash"></i>
+                    <input class="input" type="text" id="inp-room-id" name="id" placeholder="VD: P007, P-101" data-validate="required|min:3" required style="text-transform:uppercase;padding-right:36px">
+                    <span id="room-code-indicator" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);display:none;align-items:center"></span>
+                  </div>
+                  <span class="hint" id="room-code-hint">Mã định danh duy nhất phân biệt các phòng trong hệ thống.</span>
+                  <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập mã phòng (tối thiểu 3 ký tự).</span>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="sel-room-type">Loại phòng <span class="req">*</span></label>
+                  <select class="select" id="sel-room-type" name="type" required>
+                    <option value="Phòng trọ" selected>Phòng trọ sinh viên</option>
+                    <option value="Chung cư mini">Chung cư mini (Studio)</option>
+                    <option value="Ở ghép">Ở ghép (Ký túc xá tư nhân)</option>
+                    <option value="Nhà nguyên căn">Nhà nguyên căn</option>
+                  </select>
+                </div>
+
+                <div class="field span-2">
+                  <label class="label" for="inp-room-title">Tiêu đề tin / Tên phòng <span class="req">*</span></label>
+                  <input class="input" type="text" id="inp-room-title" name="title" placeholder="VD: Phòng mới xây có gác lửng, ban công thoáng, gần ĐH Cần Thơ..." data-validate="required|min:10" required>
+                  <span class="hint">Nên chứa các ưu điểm nổi bật: gần trường, có gác, máy lạnh, giờ tự do...</span>
+                  <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Tiêu đề phải từ 10 ký tự trở lên.</span>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="inp-max-people">Sức chứa tối đa</label>
+                  <select class="select" id="inp-max-people" name="maxPeople">
+                    <option value="1">1 người</option>
+                    <option value="2" selected>2 người</option>
+                    <option value="3">3 người</option>
+                    <option value="4">4 người</option>
+                    <option value="5+">5 người trở lên</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="sel-floor">Tầng lầu</label>
+                  <select class="select" id="sel-floor" name="floor">
+                    <option value="Trệt">Tầng trệt (Tầng 1)</option>
+                    <option value="Lầu 1">Lầu 1 (Tầng 2)</option>
+                    <option value="Lầu 2">Lầu 2 (Tầng 3)</option>
+                    <option value="Lầu 3">Lầu 3 trở lên</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. GIÁ THUÊ VÀ DIỆN TÍCH -->
+            <section class="card form-section" id="sec-price">
+              <div class="form-section__head">
+                <span class="icon-tile is-accent"><i data-lucide="wallet"></i></span>
+                <div>
+                  <h2>3. Giá thuê &amp; Diện tích</h2>
+                  <p>Mức giá thuê cố định và các chi phí phát sinh minh bạch</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label class="label" for="inp-price">Giá thuê hàng tháng (VNĐ) <span class="req">*</span></label>
+                  <div class="input-group">
+                    <i data-lucide="badge-dollar-sign"></i>
+                    <input class="input has-suffix" type="number" id="inp-price" name="price" placeholder="VD: 2000000" step="50000" min="0" data-validate="required|num" required>
+                    <span class="suffix">đ/tháng</span>
+                  </div>
+                  <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập giá thuê hợp lệ.</span>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="inp-area">Diện tích phòng (m²) <span class="req">*</span></label>
+                  <div class="input-group">
+                    <i data-lucide="ruler"></i>
+                    <input class="input has-suffix" type="number" id="inp-area" name="area" placeholder="VD: 22" min="5" max="200" data-validate="required|num" required>
+                    <span class="suffix">m²</span>
+                  </div>
+                  <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập diện tích phòng.</span>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="sel-deposit">Tiền đặt cọc</label>
+                  <select class="select" id="sel-deposit" name="deposit">
+                    <option value="0">Không cần đặt cọc</option>
+                    <option value="1" selected>1 tháng tiền nhà</option>
+                    <option value="2">2 tháng tiền nhà</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="inp-cost-electric">Giá điện sinh hoạt (đ/kWh) <span class="req">*</span></label>
+                  <input class="input" type="number" id="inp-cost-electric" name="costElectric" placeholder="VD: 3500" step="100" min="1" required>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="inp-cost-water">Giá nước sinh hoạt (đ/khối hoặc người) <span class="req">*</span></label>
+                  <input class="input" type="number" id="inp-cost-water" name="costWater" placeholder="VD: 20000" step="1000" min="1" required>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="inp-cost-net">Phí Internet / Wi-Fi (đ/tháng)</label>
+                  <input class="input" type="number" id="inp-cost-net" name="costNet" placeholder="0 nếu miễn phí">
+                </div>
+
+                <div class="field">
+                  <label class="label" for="inp-cost-service">Phí dịch vụ &amp; Rác (đ/tháng)</label>
+                  <input class="input" type="number" id="inp-cost-service" name="costService" placeholder="0 nếu đã gồm trong tiền nhà" step="5000" min="0">
+                </div>
+              </div>
+            </section>
+
+            <!-- 4. ĐỊA CHỈ VÀ VỊ TRÍ BẢN ĐỒ -->
+            <section class="card form-section" id="sec-location">
+              <div class="form-section__head">
+                <span class="icon-tile is-sage"><i data-lucide="map-pin"></i></span>
+                <div>
+                  <h2>4. Địa chỉ &amp; Vị trí bản đồ</h2>
+                  <p>Xác định khu vực và đánh dấu vị trí để sinh viên dễ ước lượng lộ trình đi học</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field">
+                  <label class="label" for="sel-ward">Phường / Xã <span class="req">*</span></label>
+                  <select class="select" id="sel-ward" name="ward" required>
+                    <!-- Injected via JS -->
+                  </select>
+                  <input class="input mt-2" type="text" id="inp-custom-ward" name="customWard" placeholder="Nhập tên Phường / Xã (hoặc tự lấy từ bản đồ)..." style="display:none">
+                </div>
+
+                <div class="field">
+                  <label class="label" for="sel-district">Quận / Huyện / Tỉnh thành</label>
+                  <input class="input" type="text" id="sel-district" name="district" placeholder="Tự động theo khu vực hoặc tự nhập" readonly>
+                </div>
+
+                <div class="field span-2">
+                  <label class="label" for="inp-address">Địa chỉ chi tiết <span class="req">*</span></label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <input class="input" type="text" id="inp-address" name="address" placeholder="VD: Số 123/45 đường 3/2 hoặc tên nhà trọ (Nhà Trọ Du San)..." data-validate="required|min:3" required style="flex:1;min-width:220px">
+                    <button type="button" class="btn btn-secondary" id="btn-reverse-geocode" title="Lấy địa chỉ từ vị trí ghim bản đồ bên dưới" style="white-space:nowrap">
+                      <i data-lucide="locate-fixed"></i>Lấy địa chỉ từ ghim
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="btn-open-google-search" title="Mở trang tìm kiếm trên Google Maps theo địa chỉ vừa nhập" style="white-space:nowrap">
+                      <i data-lucide="external-link"></i>Tìm trên Google Maps
+                    </button>
+                  </div>
+                  <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập địa chỉ cụ thể.</span>
+                  <span class="hint">Bạn có thể tự nhập tên nhà trọ (vd: Nhà Trọ Du San); phần Phường/Xã và Quận/Tỉnh sẽ tự lấy từ vị trí ghim bên dưới hoặc tự nhập.</span>
+                </div>
+
+                <!-- Tiện ích Dán tọa độ Google Maps -->
+                <div class="field span-2" style="background:var(--c-surface-raised, #f8fafc);border:1px dashed var(--c-border, #cbd5e1);padding:14px;border-radius:var(--r-md, 8px)">
+                  <div class="row-between mb-2">
+                    <label class="label mb-0" for="inp-paste-coords" style="font-weight:600;display:flex;align-items:center;gap:6px">
+                      <i data-lucide="clipboard-paste" class="i-sm" style="color:var(--c-primary)"></i>
+                      Dán tọa độ từ Google Maps (Ghim vị trí chính xác 100%)
+                    </label>
+                    <span class="badge badge-accent" style="font-size:11px">Khuyên dùng</span>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <input class="input" type="text" id="inp-paste-coords" placeholder="Dán tọa độ (VD: 10.4197661, 105.6431562) hoặc dán link Google Maps vào đây..." style="flex:1">
+                    <button type="button" class="btn btn-primary" id="btn-apply-coords" style="white-space:nowrap">
+                      <i data-lucide="check"></i>Áp dụng tọa độ
+                    </button>
+                  </div>
+                  <div class="t-xs t-muted mt-2" style="line-height:1.4">
+                    💡 <strong>Cách lấy tọa độ cực nhanh từ Google Maps:</strong> Sau khi bấm <em>"Tìm trên Google Maps"</em> ở trên, bạn chỉ cần nhấp chuột phải vào địa điểm phòng trọ trên Google Maps &rarr; Nhấp vào dòng số tọa độ đầu tiên (VD: <code>10.419766, 105.643156</code>) để tự động sao chép, rồi dán vào ô này và bấm <em>Áp dụng tọa độ</em>.
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="sel-near-school">Trường đại học gần nhất</label>
+                  <select class="select" id="sel-near-school" name="school">
+                    <!-- Injected via JS -->
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="inp-distance">Khoảng cách ước tính (km)</label>
+                  <div class="input-group">
+                    <i data-lucide="navigation"></i>
+                    <input class="input has-suffix" type="number" id="inp-distance" name="distance" placeholder="VD: 1.0" step="0.1" min="0">
+                    <span class="suffix">km</span>
+                  </div>
+                </div>
+
+                <div class="field span-2">
+                  <div class="row-between mb-1">
+                    <label class="label mb-0">Bản đồ định vị vị trí phòng (Nền tảng Google Maps — Nhấn hoặc kéo ghim để chọn tọa độ)</label>
+                    <a id="lnk-preview-ggmap" href="#" target="_blank" rel="noopener noreferrer" class="t-xs t-secondary" style="display:inline-flex;align-items:center;gap:4px">
+                      <i data-lucide="external-link" class="i-sm"></i>Xem trên Google Maps
+                    </a>
+                  </div>
+                  <div id="map-picker" class="map map-pick" style="height:370px;border-radius:var(--r-md);overflow:hidden;position:relative"></div>
+                  <div class="row-between t-xs t-muted mt-2">
+                    <span><i data-lucide="map-pin" class="i-sm" style="vertical-align:middle"></i> Tọa độ GPS thực tế: Vĩ độ <strong id="coord-lat">10.0299</strong>°, Kinh độ <strong id="coord-lng">105.7706</strong>°</span>
+                    <span class="t-muted">Dữ liệu bản đồ Google Maps thời gian thực</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 5. TIỆN ÍCH -->
+            <section class="card form-section" id="sec-amenities">
+              <div class="form-section__head">
+                <span class="icon-tile is-wood"><i data-lucide="sparkles"></i></span>
+                <div>
+                  <h2>5. Tiện ích có sẵn</h2>
+                  <p>Đánh dấu các trang thiết bị và tiện nghi người thuê được sử dụng</p>
+                </div>
+              </div>
+
+              <div class="amenity-pick" id="amenity-pick-grid">
+                <!-- Checkboxes injected via JS -->
+              </div>
+            </section>
+
+            <!-- 6. ẢNH PHÒNG -->
+            <section class="card form-section" id="sec-photos">
+              <div class="form-section__head">
+                <span class="icon-tile is-accent"><i data-lucide="image"></i></span>
+                <div>
+                  <h2>6. Album ảnh phòng</h2>
+                  <p>Tải lên từ 1 đến 6 ảnh thực tế, rõ nét để tăng cơ hội tìm khách thuê nhanh</p>
+                </div>
+              </div>
+
+              <div class="dropzone" id="photo-dropzone">
+                <i data-lucide="cloud-upload"></i>
+                <div class="t-body"><strong>Kéo thả tệp ảnh vào đây</strong> hoặc nhấn để chọn ảnh</div>
+                <span class="t-xs t-muted">Hỗ trợ JPG, PNG, WebP (Tối đa 5MB mỗi ảnh)</span>
+                <input type="file" id="file-photo-input" accept="image/*" multiple style="display:none">
+              </div>
+
+              <div class="photo-grid" id="photo-preview-grid">
+                <!-- Previews injected via JS -->
+              </div>
+            </section>
+
+            <!-- 7. MÔ TẢ VÀ ĐIỀU KIỆN THUÊ -->
+            <section class="card form-section" id="sec-desc">
+              <div class="form-section__head">
+                <span class="icon-tile is-sage"><i data-lucide="file-text"></i></span>
+                <div>
+                  <h2>7. Mô tả chi tiết &amp; Điều kiện thuê</h2>
+                  <p>Mô tả không gian, quy định giờ giấc, tiếp khách và vệ sinh chung</p>
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="field span-2">
+                  <label class="label" for="ta-desc">Nội dung mô tả phòng <span class="req">*</span></label>
+                  <textarea class="textarea" id="ta-desc" name="desc" rows="5" placeholder="Mô tả hướng sáng, ánh sáng tự nhiên, đồ đạc có sẵn, không gian xung quanh, an ninh trật tự..." data-validate="required|min:20" required></textarea>
+                  <span class="error-msg"><i data-lucide="circle-alert" class="i-sm"></i>Vui lòng nhập mô tả ít nhất 20 ký tự.</span>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="inp-min-contract">Thời hạn hợp đồng tối thiểu</label>
+                  <div class="input-group">
+                    <i data-lucide="calendar"></i>
+                    <input class="input has-suffix" type="number" id="inp-min-contract" name="minContract" min="1" max="60" value="6" placeholder="VD: 6">
+                    <span class="suffix">tháng</span>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="label" for="inp-curfew">Quy định giờ giấc</label>
+                  <div class="input-group">
+                    <i data-lucide="clock"></i>
+                    <input class="input" type="text" id="inp-curfew" name="curfew" placeholder="VD: Giờ giấc tự do 24/7 (khóa vân tay), Đóng cửa 23h...">
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Sticky Bottom Action Bar -->
+            <div class="card card-footer form-actions">
+              <span class="t-xs t-muted" id="unsaved-hint"><i data-lucide="circle-alert" class="i-sm" style="vertical-align:middle;margin-right:2px"></i>Thay đổi chưa được lưu</span>
+              <div class="row">
+                <button type="button" class="btn btn-secondary" id="btn-cancel-bottom">Hủy bỏ</button>
+                <button type="button" class="btn btn-ghost" id="btn-draft-bottom">Lưu bản nháp</button>
+                <button type="submit" class="btn btn-primary" id="btn-submit-bottom">
+                  <i data-lucide="save"></i>Lưu phòng trọ
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/map.js"></script>
+  <script src="assets/js/pages/landlord-room-form.js"></script>
+</body>
+</html>
